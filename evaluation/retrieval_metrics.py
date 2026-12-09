@@ -9,25 +9,20 @@ from evaluation.relevance_judgments import RELEVANCE_JUDGMENTS
 
 
 def precision_at_k(retrieved, relevant, k=5):
-
-    retrieved_top_k = retrieved[:k]
-
-    if not retrieved_top_k:
-        return 0.0
+    retrieved_top_k = list(dict.fromkeys(retrieved))[:k]
 
     relevant_retrieved = len(
         set(retrieved_top_k) & set(relevant)
     )
 
-    return relevant_retrieved / len(retrieved_top_k)
+    return relevant_retrieved / k
 
 
 def recall_at_k(retrieved, relevant, k=5):
-
     if not relevant:
         return 0.0
 
-    retrieved_top_k = retrieved[:k]
+    retrieved_top_k = list(dict.fromkeys(retrieved))[:k]
 
     relevant_retrieved = len(
         set(retrieved_top_k) & set(relevant)
@@ -65,28 +60,20 @@ def main():
             for result in tfidf_results
         ]
 
-        keyword_precision = precision_at_k(
-            keyword_results, relevant_docs, k=5
-        )
-
-        keyword_recall = recall_at_k(
-            keyword_results, relevant_docs, k=5
-        )
-
-        tfidf_precision = precision_at_k(
-            tfidf_ids, relevant_docs, k=5
-        )
-
-        tfidf_recall = recall_at_k(
-            tfidf_ids, relevant_docs, k=5
-        )
-
         evaluation_results.append({
             "Query": query,
-            "Keyword Precision@5": keyword_precision,
-            "Keyword Recall@5": keyword_recall,
-            "TF-IDF Precision@5": tfidf_precision,
-            "TF-IDF Recall@5": tfidf_recall
+            "Keyword Precision@5": precision_at_k(
+                keyword_results, relevant_docs
+            ),
+            "Keyword Recall@5": recall_at_k(
+                keyword_results, relevant_docs
+            ),
+            "TF-IDF Precision@5": precision_at_k(
+                tfidf_ids, relevant_docs
+            ),
+            "TF-IDF Recall@5": recall_at_k(
+                tfidf_ids, relevant_docs
+            )
         })
 
     results_df = pd.DataFrame(evaluation_results)
@@ -96,25 +83,15 @@ def main():
 
     print("\nAVERAGE METRICS")
 
-    print(
-        "Keyword Precision@5:",
-        round(results_df["Keyword Precision@5"].mean(), 4)
-    )
+    metric_columns = [
+        "Keyword Precision@5",
+        "Keyword Recall@5",
+        "TF-IDF Precision@5",
+        "TF-IDF Recall@5"
+    ]
 
-    print(
-        "Keyword Recall@5:",
-        round(results_df["Keyword Recall@5"].mean(), 4)
-    )
-
-    print(
-        "TF-IDF Precision@5:",
-        round(results_df["TF-IDF Precision@5"].mean(), 4)
-    )
-
-    print(
-        "TF-IDF Recall@5:",
-        round(results_df["TF-IDF Recall@5"].mean(), 4)
-    )
+    for column in metric_columns:
+        print(f"{column}: {results_df[column].mean():.4f}")
 
     results_df.to_csv(
         "evaluation/retrieval_quality.csv",

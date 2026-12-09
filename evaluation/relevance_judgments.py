@@ -27,16 +27,18 @@ RELEVANCE_JUDGMENTS = {
     ],
 
     "government international news": [
-        "DOC_007",
-        "DOC_033",
-        "DOC_049",
-        "DOC_063",
-        "DOC_113",
-        "DOC_145",
-        "DOC_160",
-        "DOC_186",
-        "DOC_191"
-    ],
+    "DOC_007",
+    "DOC_033",
+    "DOC_047",
+    "DOC_049",
+    "DOC_063",
+    "DOC_074",
+    "DOC_113",
+    "DOC_145",
+    "DOC_160",
+    "DOC_186",
+    "DOC_191"
+],
 
     "soccer": [
         "DOC_151",
