@@ -1,0 +1,6 @@
+Query,Keyword Precision@5,Keyword Recall@5,TF-IDF Precision@5,TF-IDF Recall@5
+technology business,0.4,0.4,1.0,1.0
+football world cup,0.8,0.8,1.0,1.0
+stock market economy,0.4,0.4,1.0,1.0
+artificial intelligence,1.0,1.0,1.0,1.0
+government international news,0.6,0.6,1.0,1.0
