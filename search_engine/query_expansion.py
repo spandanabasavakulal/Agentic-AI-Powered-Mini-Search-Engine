@@ -7,7 +7,10 @@ from search_engine.preprocessing import preprocess_text
 
 CONCEPT_GROUPS = (
     ("artificial intelligence", "AI", "machine learning", "ML", "deep learning"),
-    ("stock market", "stocks", "stock", "stock exchange", "equities", "equity market", "share market", "shares"),
+    # Exclude bare "share(s)" and "stock": they also describe buybacks,
+    # ownership and product market share rather than financial markets.
+    ("stock market", "stock markets", "stocks", "stock exchange", "stock exchanges",
+     "equities", "equity market", "equity markets", "share market", "share markets"),
 )
 
 

@@ -100,7 +100,7 @@ class AnswerGenerationAgent:
         allowed_ids = {str(doc["document_id"]) for doc in documents}
         classification_by_id = evidence_classifications_from_analysis(analysis)
         prompt = (
-            "Answer using only the complete Content Analysis and the supplied articles. Return one JSON object "
+            "Answer using only the complete Content Analysis, including its verbatim SOURCE_TEXT excerpts. Return one JSON object "
             "with this schema: {\"claims\":[{\"text\":\"one exact sentence copied verbatim from one article\", "
             "\"citations\":[\"ID_FROM_ALLOWED_LIST\"]}]}. "
             "Use an empty claims array when no article supports any part of the query. Do not include prose outside "
@@ -117,9 +117,10 @@ class AnswerGenerationAgent:
             "condition. For broad global or overall queries, regional indicators are partial evidence and cannot "
             "establish a global trend. Do not treat topical association, semantic similarity, or a named organization "
             "as evidence by itself. Do not add causes, background, limitations containing new facts, or speculation. "
-            "Return at most five short claims.\n\n"
-            f"Question: {query}\n\nComplete Content Analysis:\n{analysis}\n\n"
-            f"Eligible ranked article evidence:\n{evidence}"
+            "Return up to five distinct supported claims and use multiple eligible document IDs when they provide "
+            "non-duplicate evidence. Do not stop after one claim if other supplied articles contain separate facts "
+            "that answer the question. Keep claims tied to their own source.\n\n"
+            f"Question: {query}\n\nComplete Content Analysis:\n{analysis}"
         )
 
         try:
@@ -217,7 +218,24 @@ class AnswerGenerationAgent:
                     f"- {text} {' '.join(f'[{document_id}]' for document_id in ids)}"
                     for text, _, ids in accepted_claims
                 ]
-                if any(level == "partial" for _, level, _ in accepted_claims):
+                covered_ids = {document_id for _, _, ids in accepted_claims for document_id in ids}
+                additional_evidence = [
+                    doc for doc in documents
+                    if str(doc["document_id"]) not in covered_ids
+                    and classification_by_id.get(str(doc["document_id"])) in {"direct", "partial"}
+                ][:max(0, 5 - len(covered_ids))]
+                if additional_evidence:
+                    lines.extend(["", "**Additional classified article evidence (verbatim):**"])
+                    for doc in additional_evidence:
+                        document_id = str(doc["document_id"])
+                        level = classification_by_id[document_id].upper()
+                        source_text = re.sub(r"\s+", " ", str(doc.get("text", ""))).strip()
+                        if source_text:
+                            lines.append(f'- [{level}] "{source_text}" [{document_id}]')
+                if (
+                    any(level == "partial" for _, level, _ in accepted_claims)
+                    or any(classification_by_id.get(str(doc["document_id"])) == "partial" for doc in additional_evidence)
+                ):
                     lines.extend([
                         "",
                         "**Evidence level: Partial.** These articles provide narrower context and do not establish "

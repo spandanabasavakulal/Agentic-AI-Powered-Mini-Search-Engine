@@ -127,6 +127,14 @@ def render_search_page(documents, workflow, minimum_relevance, semantic_enabled)
     cards[2].metric("Relevant articles", len(result.get("retrieved_ids", [])))
     st.write("**Keywords:** " + (", ".join(understanding.get("keywords", [])) or "None extracted"))
     st.write("**Safe expanded query:** " + understanding.get("expanded_query", ""))
+    query_context = understanding.get("query_context", {})
+    if query_context:
+        sports = ", ".join(query_context.get("sports", [])) or "not identified"
+        aspects = ", ".join(query_context.get("required_aspects", [])) or "none specified"
+        st.caption(
+            f"Query context · sport: {sports} · competition scope: "
+            f"{query_context.get('competition_scope', 'unspecified')} · requested evidence: {aspects}"
+        )
     if understanding.get("model_expansion") and understanding["model_expansion"].casefold() != understanding.get("expanded_query", "").casefold():
         st.caption("The model's free-form expansion is shown for transparency and was not used for retrieval.")
     if understanding.get("used_fallback"):

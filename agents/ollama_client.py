@@ -1,7 +1,22 @@
 """Small shared client for the local Ollama chat API."""
 import json
+import re
 
 import requests
+
+
+def _parse_model_json(content):
+    """Parse JSON, escaping only invalid backslash escapes from verbatim source text."""
+    try:
+        return json.loads(content)
+    except json.JSONDecodeError:
+        # Article text occasionally contains literal sequences such as ``\\a``.
+        # Repair only backslashes that cannot begin a JSON escape; all decoded
+        # claims still face the answer agent's exact-source and citation checks.
+        repaired = re.sub(r'\\(?!["\\/bfnrt]|u[0-9a-fA-F]{4})', r"\\\\", content)
+        if repaired == content:
+            raise
+        return json.loads(repaired)
 
 
 class OllamaClient:
@@ -27,4 +42,4 @@ class OllamaClient:
         response = requests.post(self.chat_url, json=payload, timeout=self.timeout)
         response.raise_for_status()
         content = response.json()["message"]["content"]
-        return json.loads(content) if json_mode else content.strip()
+        return _parse_model_json(content) if json_mode else content.strip()

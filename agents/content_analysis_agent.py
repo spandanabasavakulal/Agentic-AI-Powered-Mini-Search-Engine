@@ -7,6 +7,7 @@ from agents.diagnostics import (
     safe_error_message,
 )
 from search_engine.preprocessing import preprocess_text
+from search_engine.query_context import article_evidence_gate, query_context
 
 
 def _apply_scope_guard(query, documents, analysis):
@@ -39,7 +40,7 @@ def _apply_scope_guard(query, documents, analysis):
     return adjusted
 
 
-def _ground_analysis_output(analysis, documents):
+def _ground_analysis_output(query, analysis, documents):
     """Keep model classifications, then construct facts only from verbatim articles."""
     valid_ids = {str(document["document_id"]) for document in documents}
     classifications = {
@@ -49,13 +50,21 @@ def _ground_analysis_output(analysis, documents):
     }
 
     lines = ["Article evidence classifications:"]
+    effective_classifications = dict(classifications)
     for document in documents:
         document_id = str(document["document_id"])
         label = classifications.get(document_id, "UNCLASSIFIED")
+        gate = article_evidence_gate(query, document.get("text", ""))
+        if not gate["eligible"]:
+            label = "IRRELEVANT"
+            effective_classifications[document_id] = "irrelevant"
+        elif label == "DIRECT" and gate.get("evidence_ceiling") == "PARTIAL":
+            label = "PARTIAL"
+            effective_classifications[document_id] = "PARTIAL"
         lines.append(f"[{document_id}] - {label}")
     eligible = [
         document for document in documents
-        if classifications.get(str(document["document_id"])) in {"DIRECT", "PARTIAL"}
+        if effective_classifications.get(str(document["document_id"])) in {"DIRECT", "PARTIAL"}
     ]
     if eligible:
         lines.extend(["", "Verbatim article evidence:"])
@@ -86,7 +95,10 @@ class ContentAnalysisAgent:
         )
         prompt = (
             "You are the evidence analyst for a news search system. Classify every supplied article using the whole "
-            "article text and the requested topic's scope, not its ranking score. DIRECT means the article's main "
+            "article text and the requested topic's scope, not its ranking score. Identify the sport, competition "
+            "scope, and requested evidence aspect before deciding. A clear sport mismatch, domestic-only evidence "
+            "for an international competition question, or no concrete preparation evidence for a how-preparing "
+            "question is IRRELEVANT even if terms overlap. DIRECT means the article's main "
             "facts address the requested subject at the requested scope. PARTIAL means it contains a concrete, "
             "useful related fact but covers only a narrower region, subtopic, or aspect. IRRELEVANT means a word, "
             "entity, organization, category, or semantic association overlaps without substantive evidence for the "
@@ -105,11 +117,12 @@ class ContentAnalysisAgent:
         try:
             answer = self.client.generate(prompt)
             answer = _apply_scope_guard(query, documents, answer)
-            answer = _ground_analysis_output(answer, documents)
+            answer = _ground_analysis_output(query, answer, documents)
             self.last_status = "completed"
             self.last_error = ""
             self.last_diagnostics = {
                 "input_document_ids": [str(d["document_id"]) for d in documents],
+                "query_context": query_context(query),
                 "analysis_chars": len(answer),
                 "cited_document_ids": cited_document_ids(answer),
             }

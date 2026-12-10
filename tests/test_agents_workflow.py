@@ -112,6 +112,18 @@ class AgentAndWorkflowTests(unittest.TestCase):
         self.assertTrue(fallback.startswith("**Showing classified source excerpts"))
         self.assertIn("verbatim in its cited article", unsupported.last_diagnostics["discard_reasons"][0])
 
+    def test_answer_includes_distinct_classified_articles_when_model_uses_only_one(self):
+        second = {"document_id": "DOC_00002", "category": "Sports", "text": "The team trained with friendly matches before the tournament.", "relevance_score": 0.7}
+        agent = AnswerGenerationAgent(QueueClient({"claims": [{"text": self.article, "citations": ["DOC_00001"]}]}))
+        answer = agent.generate(
+            "football tournament",
+            "[DOC_00001] - DIRECT\n[DOC_00002] - PARTIAL",
+            [{**self.document, "relevance_score": 0.8}, second],
+        )
+        self.assertIn("[DOC_00001]", answer)
+        self.assertIn("[PARTIAL]", answer)
+        self.assertIn("[DOC_00002]", answer)
+
     def test_answer_with_no_evidence_returns_clear_no_result(self):
         answer = AnswerGenerationAgent(QueueClient(error=AssertionError("must not call model")))
         self.assertEqual(answer.generate("football", "", []), "No sufficiently relevant articles found in the dataset.")
@@ -142,6 +154,8 @@ class AgentAndWorkflowTests(unittest.TestCase):
         self.assertEqual(result["errors"], [])
         self.assertEqual(answer.last_status, "completed")
         self.assertEqual(len(result["agent_telemetry"]), 5)
+        self.assertIn("query_context", result)
+        self.assertIn("context_exclusions", result)
         self.assertIn("[DOC_00001]", result["answer"])
 
     def test_ollama_client_sends_json_schema_and_parses_response(self):
@@ -157,6 +171,18 @@ class AgentAndWorkflowTests(unittest.TestCase):
             result = OllamaClient().generate("prompt", json_mode=True, json_schema=schema)
         self.assertEqual(result, {"claims": []})
         self.assertEqual(post.call_args.kwargs["json"]["format"], schema)
+
+    def test_ollama_json_parser_repairs_only_invalid_source_backslash_escapes(self):
+        class Response:
+            def raise_for_status(self):
+                return None
+
+            def json(self):
+                return {"message": {"content": r'{"claims":[{"text":"stocks\a sharply", "citations":["DOC_00001"]}]}'}}
+
+        with patch("agents.ollama_client.requests.post", return_value=Response()):
+            result = OllamaClient().generate("prompt", json_mode=True)
+        self.assertEqual(result["claims"][0]["text"], "stocks\\a sharply")
 
 
 if __name__ == "__main__":

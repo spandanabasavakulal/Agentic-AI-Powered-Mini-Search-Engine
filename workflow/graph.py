@@ -21,6 +21,9 @@ class SearchState(TypedDict, total=False):
     agent_telemetry: dict
     minimum_relevance: float
     semantic_enabled: bool
+    query_context: dict
+    context_exclusions: list
+    context_exclusion_count: int
 
 
 def _telemetry(state, name, details):
@@ -47,6 +50,7 @@ def build_workflow(query_agent, retrieval_agent, ranking_agent, analysis_agent, 
                         "keyword_count": len(result.get("keywords", [])),
                         "safe_expansion_characters": len(result.get("expanded_query", "")),
                         "model_expansion_characters": len(result.get("model_expansion", "")),
+                        "query_context": result.get("query_context", {}),
                     },
                 },
             }),
@@ -111,6 +115,9 @@ def build_workflow(query_agent, retrieval_agent, ranking_agent, analysis_agent, 
                 "minimum_relevance": result["minimum_relevance"],
                 "semantic_enabled": result["semantic_enabled"],
                 "semantic_error": semantic_error,
+                "query_context": result.get("query_context", {}),
+                "context_exclusions": result.get("context_exclusions", []),
+                "context_exclusion_count": result.get("context_exclusion_count", 0),
                 "timings": {
                     **state.get("timings", {}),
                     "tfidf": result["lexical_time"],
@@ -132,6 +139,8 @@ def build_workflow(query_agent, retrieval_agent, ranking_agent, analysis_agent, 
                             "ranked_document_ids": [doc["document_id"] for doc in ranked],
                             "relevance_scores": {doc["document_id"]: round(doc["relevance_score"], 4) for doc in ranked},
                             "semantic_fallback": bool(semantic_error),
+                            "context_exclusions": result.get("context_exclusions", []),
+                            "context_exclusion_count": result.get("context_exclusion_count", 0),
                         },
                     },
                 }),
