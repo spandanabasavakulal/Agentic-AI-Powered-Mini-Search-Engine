@@ -100,8 +100,10 @@ class OllamaSemanticSearch:
 
     def score_documents(self, query, documents):
         """Return real cosine similarities, or None when local embeddings fail."""
+        self.error = None
         try:
             ids = tuple(documents["document_id"].astype(str))
+            cached_vectors = None
             if self.document_vectors is None or self.document_ids != ids:
                 texts = ["search_document: " + str(text) for text in documents["text"]]
                 fingerprint = hashlib.sha256()
@@ -116,11 +118,22 @@ class OllamaSemanticSearch:
                 cached_vectors = self._load_cached_vectors(cache_path, digest, ids)
                 self.document_vectors = cached_vectors if cached_vectors is not None else self._embed_document_corpus(texts, cache_path, digest, ids)
                 self.document_ids = ids
-                if cached_vectors is None:
-                    self._save_cached_vectors(cache_path, digest, ids, self.document_vectors)
             if query not in self.query_vectors:
                 self.query_vectors[query] = self._embed(["search_query: " + query])[0]
-            scores = cosine_similarity(self.query_vectors[query].reshape(1, -1), self.document_vectors).ravel()
+            query_vector = self.query_vectors[query]
+            if self.document_vectors.shape[1] != query_vector.shape[0]:
+                if cached_vectors is not None:
+                    try:
+                        cache_path.unlink(missing_ok=True)
+                    except OSError:
+                        pass
+                    self.document_vectors = self._embed_document_corpus(texts, cache_path, digest, ids)
+                if self.document_vectors.shape[1] != query_vector.shape[0]:
+                    raise ValueError(
+                        "Ollama query and document embeddings have different dimensions "
+                        f"({query_vector.shape[0]} vs {self.document_vectors.shape[1]})"
+                    )
+            scores = cosine_similarity(query_vector.reshape(1, -1), self.document_vectors).ravel()
             return {doc_id: float(score) for doc_id, score in zip(ids, scores)}
         except (requests.RequestException, ValueError, KeyError) as error:
             self.error = safe_error_message(error)
@@ -137,7 +150,12 @@ class OllamaSemanticSearch:
                 if tuple(cached["document_ids"].astype(str).tolist()) != document_ids:
                     return None
                 vectors = np.asarray(cached["vectors"], dtype=np.float32)
-                if vectors.ndim != 2 or vectors.shape[0] != len(document_ids):
+                if (
+                    vectors.ndim != 2
+                    or vectors.shape[0] != len(document_ids)
+                    or vectors.shape[1] == 0
+                    or not np.isfinite(vectors).all()
+                ):
                     return None
                 return vectors
         except (OSError, ValueError, KeyError):

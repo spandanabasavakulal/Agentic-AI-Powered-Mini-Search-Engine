@@ -13,6 +13,22 @@ class RankingAgent:
 
     def rank(self, original_query, candidate_ids=(), top_k=10, minimum_relevance=0.12, semantic_enabled=True):
         started = time.perf_counter()
+        if not isinstance(original_query, str):
+            raise TypeError("query must be a string")
+        if isinstance(top_k, bool) or not isinstance(top_k, int) or top_k <= 0:
+            raise ValueError("top_k must be a positive integer")
+        try:
+            minimum_relevance = float(minimum_relevance)
+        except (TypeError, ValueError) as error:
+            raise ValueError("minimum_relevance must be between 0 and 1") from error
+        if not 0.0 <= minimum_relevance <= 1.0:
+            raise ValueError("minimum_relevance must be between 0 and 1")
+        if not original_query.strip():
+            return {
+                "ranked_documents": [], "ranking_time": time.perf_counter() - started,
+                "lexical_time": 0.0, "semantic_enabled": False, "semantic_error": None,
+                "minimum_relevance": minimum_relevance, "synonym_queries": [],
+            }
         lexical_scores, lexical_time = self.engine.score_all(original_query)
 
         aliases = meaningful_expansion(original_query)
@@ -27,9 +43,15 @@ class RankingAgent:
         semantic_scores = self.semantic_search.score_documents(original_query, self.documents) if semantic_enabled else None
         candidate_set = set(map(str, candidate_ids))
         records = []
-        for _, article in self.documents.iterrows():
-            doc_id = str(article["document_id"])
-            text = str(article["text"])
+        seen_ids = set()
+        for doc_id_value, category, text_value in zip(
+            self.documents["document_id"], self.documents["category"], self.documents["text"]
+        ):
+            doc_id = str(doc_id_value)
+            if doc_id in seen_ids:
+                continue
+            seen_ids.add(doc_id)
+            text = str(text_value)
             coverage = concept_coverage(original_query, text, aliases)
             original_lexical = lexical_scores.get(doc_id, 0.0)
             synonym_lexical = alias_scores.get(doc_id, 0.0)
@@ -55,7 +77,6 @@ class RankingAgent:
             if relevance < minimum_relevance:
                 continue
 
-            candidate = doc_id in candidate_set
             if semantic_score is None:
                 method = "TF-IDF"
                 reason = f"Original-query TF-IDF cosine {original_lexical:.3f}; best synonym cosine {synonym_lexical:.3f} (discounted 20%); {coverage:.0%} concept coverage."
@@ -65,12 +86,9 @@ class RankingAgent:
             elif raw_lexical > 0:
                 method = "hybrid"
                 reason = f"95% raw lexical cosine {raw_lexical:.3f} + 5% Ollama cosine {semantic_score:.3f}; original query {original_lexical:.3f}, best synonym {synonym_lexical:.3f} (discounted 20%); {coverage:.0%} concept coverage."
-            else:
-                method = "semantic + lexical coverage"
-                reason = f"Ollama cosine {semantic_score:.3f} with {coverage:.0%} query-concept coverage; TF-IDF lexical score {raw_lexical:.3f}."
             records.append({
                 "document_id": doc_id,
-                "category": article["category"],
+                "category": category,
                 "text": text,
                 "score": float(relevance),
                 "relevance_score": float(relevance),

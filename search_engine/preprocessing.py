@@ -1,5 +1,6 @@
 
 import re
+from functools import lru_cache
 import nltk
 
 from nltk.corpus import stopwords
@@ -13,6 +14,7 @@ except LookupError:
 lemmatizer = WordNetLemmatizer()
 
 
+@lru_cache(maxsize=25000)
 def preprocess_text(text):
 
     # Convert to lowercase

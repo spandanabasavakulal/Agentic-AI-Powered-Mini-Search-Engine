@@ -30,7 +30,16 @@ def supported_document_ids_from_analysis(text):
 
 
 def evidence_classifications_from_analysis(text):
-    """Map classified IDs to usable evidence levels, dropping contradictory partials."""
+    """Map only DIRECT/PARTIAL labels, dropping contradictory classifications."""
+    return {
+        document_id: label.casefold()
+        for document_id, label in evidence_labels_from_analysis(text).items()
+        if label in {"DIRECT", "PARTIAL"}
+    }
+
+
+def evidence_labels_from_analysis(text):
+    """Read explicit per-ID labels; labels must immediately follow the ID."""
     accepted = {}
     rejected = set()
     for line in (text or "").splitlines():
@@ -41,7 +50,12 @@ def evidence_classifications_from_analysis(text):
         id_match = re.search(r"\b(DOC[_ -]?\d{5}|DOC[_ -]?\d{3})\b", normalized, flags=re.IGNORECASE)
         if not id_match:
             continue
-        label_match = re.search(r"\b(DIRECT|PARTIAL|IRRELEVANT)\b", normalized, flags=re.IGNORECASE)
+        tail = normalized[id_match.end():]
+        label_match = re.match(
+            r"\s*\]?\s*(?:[-:|]\s*)+(DIRECT|PARTIAL|IRRELEVANT)\b",
+            tail,
+            flags=re.IGNORECASE,
+        )
         if not label_match:
             continue
         document_id = cited_document_ids(id_match.group(1))
@@ -51,11 +65,11 @@ def evidence_classifications_from_analysis(text):
         if document_id in rejected:
             continue
         label = label_match.group(1).upper()
-        if label in {"DIRECT", "PARTIAL"}:
-            accepted[document_id] = label.casefold()
-        else:
+        if document_id in accepted and accepted[document_id] != label:
             # A repeated contradictory line may never upgrade IRRELEVANT
             # evidence to usable evidence.
-            accepted.pop(document_id, None)
             rejected.add(document_id)
+            accepted.pop(document_id, None)
+        else:
+            accepted[document_id] = label
     return accepted

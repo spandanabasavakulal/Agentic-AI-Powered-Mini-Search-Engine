@@ -6,7 +6,7 @@ import pandas as pd
 from agents.ranking_agent import RankingAgent
 from evaluation.relevance_judgments import RELEVANCE_JUDGMENTS, COMPLETE_JUDGMENT_QUERIES
 from evaluation.judgment_validation import require_valid_relevance_judgments
-from evaluation.retrieval_metrics import precision_at_k, recall_at_k
+from evaluation.retrieval_metrics import precision_at_k, recall_at_k, f1_at_k, ndcg_at_k
 from search_engine.inverted_index import InvertedIndex
 from search_engine.keyword_search import KeywordSearch
 from search_engine.tfidf_search import TFIDFSearch
@@ -47,11 +47,14 @@ def evaluate_thresholds(thresholds=THRESHOLDS, semantic_enabled=True):
             )
             retrieved = result["ranked_documents"]
             ids = [str(row["document_id"]) for row in retrieved]
+            can_score = not result["semantic_error"] if semantic_enabled else True
             rows.append({
                 "Query": query,
                 "Threshold": threshold,
-                "Precision@5": precision_at_k(ids, relevant_ids, k=5),
-                "Recall@5": recall_at_k(ids, relevant_ids, k=5),
+                "Precision@5": precision_at_k(ids, relevant_ids, k=5) if can_score else float("nan"),
+                "Recall@5": recall_at_k(ids, relevant_ids, k=5) if can_score else float("nan"),
+                "F1@5": f1_at_k(ids, relevant_ids, k=5) if can_score else float("nan"),
+                "nDCG@5": ndcg_at_k(ids, relevant_ids, k=5) if can_score else float("nan"),
                 "Retrieved Count": len(ids),
                 "Top 5 IDs": ", ".join(ids[:5]),
                 "Semantic Enabled": result["semantic_enabled"],

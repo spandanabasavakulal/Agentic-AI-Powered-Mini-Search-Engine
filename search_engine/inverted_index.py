@@ -1,5 +1,4 @@
 
-import pandas as pd
 from collections import defaultdict
 
 from search_engine.preprocessing import preprocess_text
@@ -11,6 +10,9 @@ class InvertedIndex:
         self.index = defaultdict(set)
 
     def build_index(self, documents):
+        required = {"document_id", "text"}
+        if not required.issubset(documents.columns):
+            raise ValueError("documents must include document_id and text columns")
         # Replace previous contents on rebuild; this also keeps repeated
         # Streamlit/resource initialization from accumulating stale IDs.
         self.index = defaultdict(set)
@@ -23,6 +25,9 @@ class InvertedIndex:
         print("Inverted Index built successfully!")
 
     def search(self, query):
+
+        if not isinstance(query, str):
+            raise TypeError("query must be a string")
 
         query_tokens = preprocess_text(query)
 

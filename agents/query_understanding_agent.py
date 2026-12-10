@@ -10,6 +10,20 @@ class QueryUnderstandingAgent:
         self.last_error = ""
 
     def understand_query(self, user_query):
+        if not isinstance(user_query, str):
+            raise TypeError("query must be a string")
+        if not user_query.strip():
+            self.last_error = ""
+            return {
+                "original_query": user_query,
+                "intent": "No search query provided",
+                "topic": "",
+                "keywords": [],
+                "expanded_query": "",
+                "model_expansion": "",
+                "used_fallback": False,
+                "empty_query": True,
+            }
         prompt = f'''Analyze this news search query and return JSON with string fields "intent", "topic", "expanded_query", and an array of concise "keywords". Suggest only direct synonyms; do not add related events, organizations, or broader topics. Do not answer the query.\nQuery: {user_query}'''
         aliases = meaningful_expansion(user_query)
         safe_expansion = " ".join([user_query, *aliases])

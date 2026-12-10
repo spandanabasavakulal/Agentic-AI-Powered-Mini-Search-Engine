@@ -7,233 +7,416 @@ Lexical matches score 95% raw TF-IDF cosine and 5% raw Ollama cosine; semantic-o
 
 ## Artificial intelligence
 
-Retrieved IDs: None
+Retrieved IDs: DOC_03134, DOC_07646, DOC_04076
 
-No sufficiently relevant articles found in the dataset.
+### DOC_03134 — Sci/Tech
+
+- Relevance score: **0.350**
+- Lexical cosine score: **0.332** (original 0.332; synonym 0.000)
+- Ollama cosine: **0.697**
+- Why relevant: 95% raw lexical cosine 0.332 + 5% Ollama cosine 0.697; original query 0.332, best synonym 0.000 (discounted 20%); 100% concept coverage.
+
+Article text:
+
+> Software Tutors Offer Help and Customized Hints Broadly defined, an intelligent tutoring system is educational software containing an artificial intelligence component.
+
+### DOC_07646 — Business
+
+- Relevance score: **0.292**
+- Lexical cosine score: **0.273** (original 0.273; synonym 0.000)
+- Ollama cosine: **0.658**
+- Why relevant: 95% raw lexical cosine 0.273 + 5% Ollama cosine 0.658; original query 0.273, best synonym 0.000 (discounted 20%); 100% concept coverage.
+
+Article text:
+
+> Super search Accoona.com launched in US and China The New Jersey-based Accoona Corporation, an industry pioneer in artificial intelligence search technology, announced on Monday the launch of Accoona.
+
+### DOC_04076 — Sci/Tech
+
+- Relevance score: **0.270**
+- Lexical cosine score: **0.252** (original 0.252; synonym 0.000)
+- Ollama cosine: **0.618**
+- Why relevant: 95% raw lexical cosine 0.252 + 5% Ollama cosine 0.618; original query 0.252, best synonym 0.000 (discounted 20%); 100% concept coverage.
+
+Article text:
+
+> Indian researcher designs revolutionary low cost PC for the poor Professor Raj Reddy, an Indian researcher in artificial intelligence and a professor at Carnegie Mellon University.Has designed a wirelessly networked personal computer worth just 250 US dollars intended for the four billion people around the world who ...
 
 ## Machine learning
 
-Retrieved IDs: None
+Retrieved IDs: DOC_03134, DOC_07646, DOC_04076
 
-No sufficiently relevant articles found in the dataset.
+### DOC_03134 — Sci/Tech
+
+- Relevance score: **0.281**
+- Lexical cosine score: **0.265** (original 0.000; synonym 0.332)
+- Ollama cosine: **0.587**
+- Why relevant: 95% raw lexical cosine 0.265 + 5% Ollama cosine 0.587; original query 0.000, best synonym 0.332 (discounted 20%); 100% concept coverage.
+
+Article text:
+
+> Software Tutors Offer Help and Customized Hints Broadly defined, an intelligent tutoring system is educational software containing an artificial intelligence component.
+
+### DOC_07646 — Business
+
+- Relevance score: **0.235**
+- Lexical cosine score: **0.218** (original 0.000; synonym 0.273)
+- Ollama cosine: **0.560**
+- Why relevant: 95% raw lexical cosine 0.218 + 5% Ollama cosine 0.560; original query 0.000, best synonym 0.273 (discounted 20%); 100% concept coverage.
+
+Article text:
+
+> Super search Accoona.com launched in US and China The New Jersey-based Accoona Corporation, an industry pioneer in artificial intelligence search technology, announced on Monday the launch of Accoona.
+
+### DOC_04076 — Sci/Tech
+
+- Relevance score: **0.220**
+- Lexical cosine score: **0.201** (original 0.000; synonym 0.252)
+- Ollama cosine: **0.585**
+- Why relevant: 95% raw lexical cosine 0.201 + 5% Ollama cosine 0.585; original query 0.000, best synonym 0.252 (discounted 20%); 100% concept coverage.
+
+Article text:
+
+> Indian researcher designs revolutionary low cost PC for the poor Professor Raj Reddy, an Indian researcher in artificial intelligence and a professor at Carnegie Mellon University.Has designed a wirelessly networked personal computer worth just 250 US dollars intended for the four billion people around the world who ...
 
 ## Football
 
-Retrieved IDs: DOC_158, DOC_043, DOC_055, DOC_114, DOC_067
+Retrieved IDs: DOC_02939, DOC_04605, DOC_09355, DOC_06325, DOC_05241, DOC_05011, DOC_05823, DOC_04537, DOC_08005, DOC_02485
 
-### DOC_158 — Sports
+### DOC_02939 — Sports
 
-- Relevance score: **0.205**
-- Lexical cosine score: **0.184** (original 0.184; synonym 0.000)
-- Ollama cosine: **0.612**
-- Why relevant: 95% raw lexical cosine 0.184 + 5% Ollama cosine 0.612; original query 0.184, best synonym 0.000 (discounted 20%); 100% concept coverage.
-
-Article text:
-
-> Gloucester slows down Winthrop A sense of history is valuable, even in a football game. Gloucester has watched Winthrop's Anthony Fucillo walk all over the Northeastern Conference this season. Through eight games, Fucillo had thrown 11 touchdown passes and scored 87 points.
-
-### DOC_043 — Sports
-
-- Relevance score: **0.125**
-- Lexical cosine score: **0.000** (original 0.000; synonym 0.000)
-- Ollama cosine: **0.626**
-- Why relevant: Ollama cosine 0.626; semantic-only candidates require cosine >= 0.600; 0% literal query-term coverage.
+- Relevance score: **0.462**
+- Lexical cosine score: **0.454** (original 0.454; synonym 0.000)
+- Ollama cosine: **0.603**
+- Why relevant: 95% raw lexical cosine 0.454 + 5% Ollama cosine 0.603; original query 0.454, best synonym 0.000 (discounted 20%); 100% concept coverage.
 
 Article text:
 
-> Fragile Arsenal need to shake off fallout from Old Trafford EIGHT days after the Game of the Decade gave way to the Battle of the Buffet before turning into a war of words between Arsenal and Manchester United 
+> IU names Hoeppner football coach Miami of Ohio football coach Terry Hoeppner will be named the next football coach at Indiana University, sources confirmed early today.
 
-### DOC_055 — Sports
+### DOC_04605 — Sports
 
-- Relevance score: **0.122**
-- Lexical cosine score: **0.000** (original 0.000; synonym 0.000)
-- Ollama cosine: **0.609**
-- Why relevant: Ollama cosine 0.609; semantic-only candidates require cosine >= 0.600; 0% literal query-term coverage.
-
-Article text:
-
-> Chelsea lay down the law on drugs as Mutu is shown door CHELSEA enforced a zero tolerance policy against drugs yesterday when they dismissed Adrian Mutu, the Romania striker, for gross misconduct after his positive test for cocaine.
-
-### DOC_114 — Sports
-
-- Relevance score: **0.121**
-- Lexical cosine score: **0.000** (original 0.000; synonym 0.000)
-- Ollama cosine: **0.606**
-- Why relevant: Ollama cosine 0.606; semantic-only candidates require cosine >= 0.600; 0% literal query-term coverage.
+- Relevance score: **0.357**
+- Lexical cosine score: **0.339** (original 0.339; synonym 0.000)
+- Ollama cosine: **0.690**
+- Why relevant: 95% raw lexical cosine 0.339 + 5% Ollama cosine 0.690; original query 0.339, best synonym 0.000 (discounted 20%); 100% concept coverage.
 
 Article text:
 
-> United ends Arsenal #39;s streak Manchester United emerged triumphantly from an uncompromising Battle of the Titans to end Arsenal #39;s 49-match unbeaten English Premier League run with a 2-0 victory at Old Trafford on Sunday.
+> FOOTBALL: MOURINHO: BEAT BARCA? NOU PROBLEM JOSE MOURINHO last night promised Barcelona that as far as football is concerned, his side can prove that size doesn #39;t matter.
 
-### DOC_067 — Sports
+### DOC_09355 — Sports
 
-- Relevance score: **0.120**
-- Lexical cosine score: **0.000** (original 0.000; synonym 0.000)
-- Ollama cosine: **0.602**
-- Why relevant: Ollama cosine 0.602; semantic-only candidates require cosine >= 0.600; 0% literal query-term coverage.
+- Relevance score: **0.347**
+- Lexical cosine score: **0.332** (original 0.332; synonym 0.000)
+- Ollama cosine: **0.633**
+- Why relevant: 95% raw lexical cosine 0.332 + 5% Ollama cosine 0.633; original query 0.332, best synonym 0.000 (discounted 20%); 100% concept coverage.
 
 Article text:
 
-> New England #39;s win streak hits 19 In a part of the country that is steeped in history, New England #39;s NFL-record, 19-game winning streak might not be recognized with the same reverence as Paul Revere #39;s midnight 
+> Salary 20,421 pa Location London Company Epping Forest District &lt;b&gt;...&lt;/b&gt; The takeover battle for Manchester United Football Club (MUFC) is far from over, as Malcolm Glazer has again increased his share in the worlds richest football club.
+
+### DOC_06325 — Sports
+
+- Relevance score: **0.333**
+- Lexical cosine score: **0.318** (original 0.318; synonym 0.000)
+- Ollama cosine: **0.624**
+- Why relevant: 95% raw lexical cosine 0.318 + 5% Ollama cosine 0.624; original query 0.318, best synonym 0.000 (discounted 20%); 100% concept coverage.
+
+Article text:
+
+> Ruling Likely Ends Bloom's College Football Career The N.C.A.A. has denied Jeremy Bloom's request to play football at Colorado while accepting endorsements to support his skiing career.
+
+### DOC_05241 — Sports
+
+- Relevance score: **0.311**
+- Lexical cosine score: **0.289** (original 0.289; synonym 0.000)
+- Ollama cosine: **0.725**
+- Why relevant: 95% raw lexical cosine 0.289 + 5% Ollama cosine 0.725; original query 0.289, best synonym 0.000 (discounted 20%); 100% concept coverage.
+
+Article text:
+
+> Australian Football: Melbourne sidelined as Brisbane and Port &lt;b&gt;...&lt;/b&gt; The Australian Football League Grand Final between Brisbane Lions and Port Adelaide on Saturday marks an epoch for Australia #39;s favorite spectator sport.
+
+### DOC_05011 — Sports
+
+- Relevance score: **0.281**
+- Lexical cosine score: **0.264** (original 0.264; synonym 0.000)
+- Ollama cosine: **0.605**
+- Why relevant: 95% raw lexical cosine 0.264 + 5% Ollama cosine 0.605; original query 0.264, best synonym 0.000 (discounted 20%); 100% concept coverage.
+
+Article text:
+
+> Knee Injury Forces Czech Football Captain to Retire Czech Republic football captain Pavel Nedved has announced his retirement from international play. The 32-year-old Nedved said his recurrent knee injury does not allow him to compete for both his club and his country.
+
+### DOC_05823 — Sports
+
+- Relevance score: **0.279**
+- Lexical cosine score: **0.260** (original 0.260; synonym 0.000)
+- Ollama cosine: **0.640**
+- Why relevant: 95% raw lexical cosine 0.260 + 5% Ollama cosine 0.640; original query 0.260, best synonym 0.000 (discounted 20%); 100% concept coverage.
+
+Article text:
+
+> Notre Dame #39;s new football coach makes debut today. A new era in Notre Dame football began at 8:42 pm Sunday as Charlie Weis whisked through the halls of the Joyce Center. Weis exited the dark blue Chevy sport utility vehicle 
+
+### DOC_04537 — Sports
+
+- Relevance score: **0.277**
+- Lexical cosine score: **0.261** (original 0.261; synonym 0.000)
+- Ollama cosine: **0.593**
+- Why relevant: 95% raw lexical cosine 0.261 + 5% Ollama cosine 0.593; original query 0.261, best synonym 0.000 (discounted 20%); 100% concept coverage.
+
+Article text:
+
+> Chelsea Football Club star named in drugs scandal Chelsea Football Club striker Adrian Mutu has been named as the player who has reportedly failed a drugs test. The Mail on Sunday claimed a top Premiership star had failed a random drugs test, and widespread 
+
+### DOC_08005 — Sports
+
+- Relevance score: **0.275**
+- Lexical cosine score: **0.257** (original 0.257; synonym 0.000)
+- Ollama cosine: **0.627**
+- Why relevant: 95% raw lexical cosine 0.257 + 5% Ollama cosine 0.627; original query 0.257, best synonym 0.000 (discounted 20%); 100% concept coverage.
+
+Article text:
+
+> Spanish racism row rumbles on Madrid - Spanish football coach Luis Aragones faces a disciplinary hearing as the row into racism within Spanish football rumbles on, AS sports daily reported on Saturday.
+
+### DOC_02485 — Sports
+
+- Relevance score: **0.272**
+- Lexical cosine score: **0.252** (original 0.252; synonym 0.000)
+- Ollama cosine: **0.664**
+- Why relevant: 95% raw lexical cosine 0.252 + 5% Ollama cosine 0.664; original query 0.252, best synonym 0.000 (discounted 20%); 100% concept coverage.
+
+Article text:
+
+> ABC Sorry for  #39;Desperate Housewives #39; Football Plug The National Football League has thrown a penalty flag at ABC television, and the network has apologized, for its literal use of locker-room humor to promote the new hit drama  quot;Desperate Housewives.
 
 ## Stock market
 
-Retrieved IDs: DOC_099, DOC_035, DOC_101, DOC_185, DOC_070, DOC_182, DOC_150, DOC_015, DOC_045, DOC_075
+Retrieved IDs: DOC_00518, DOC_09877, DOC_00843, DOC_03977, DOC_03068, DOC_07582, DOC_08446, DOC_04086, DOC_08963, DOC_09284
 
-### DOC_099 — Business
+### DOC_00518 — Business
 
-- Relevance score: **0.330**
-- Lexical cosine score: **0.312** (original 0.250; synonym 0.390)
-- Ollama cosine: **0.685**
-- Why relevant: 95% raw lexical cosine 0.312 + 5% Ollama cosine 0.685; original query 0.250, best synonym 0.390 (discounted 20%); 100% concept coverage.
-
-Article text:
-
-> U.S. Stocks, Dollar and Bonds Fall  NEW YORK (Reuters) - U.S. stocks and bonds fell on Tuesday  as the dollar hit a record low against the euro.
-
-### DOC_035 — Business
-
-- Relevance score: **0.280**
-- Lexical cosine score: **0.257** (original 0.257; synonym 0.165)
-- Ollama cosine: **0.700**
-- Why relevant: 95% raw lexical cosine 0.257 + 5% Ollama cosine 0.700; original query 0.257, best synonym 0.165 (discounted 20%); 100% concept coverage.
+- Relevance score: **0.427**
+- Lexical cosine score: **0.411** (original 0.411; synonym 0.287)
+- Ollama cosine: **0.727**
+- Why relevant: 95% raw lexical cosine 0.411 + 5% Ollama cosine 0.727; original query 0.411, best synonym 0.287 (discounted 20%); 100% concept coverage.
 
 Article text:
 
-> Company: Ameritrade Hldg Corp New With presidential election-related uncertainty safely in the past, retail investors have returned to the US stock market with gusto, and they #39;re likely to stay engaged, several trading companies said Friday.
+> Stock Markets Fall as Oil Nears \$50 a Barrel NEW YORK, Sept. 22 -- A surge in oil prices and a disappointing earnings report from Morgan Stanley were cited as factors in significant stock market losses Wednesday.
 
-### DOC_101 — Business
+### DOC_09877 — Business
 
-- Relevance score: **0.236**
-- Lexical cosine score: **0.214** (original 0.171; synonym 0.268)
-- Ollama cosine: **0.655**
-- Why relevant: 95% raw lexical cosine 0.214 + 5% Ollama cosine 0.655; original query 0.171, best synonym 0.268 (discounted 20%); 100% concept coverage.
-
-Article text:
-
-> Stocks creep higher in New York NEW YORKUS blue-chip stocks ended barely higher yesterday as a spike in oil prices to record closing levels pared earlier gains and renewed concerns about the effect of high energy prices on consumer spending and corporate profits.
-
-### DOC_185 — Business
-
-- Relevance score: **0.185**
-- Lexical cosine score: **0.164** (original 0.000; synonym 0.205)
-- Ollama cosine: **0.574**
-- Why relevant: 95% raw lexical cosine 0.164 + 5% Ollama cosine 0.574; original query 0.000, best synonym 0.205 (discounted 20%); 100% concept coverage.
+- Relevance score: **0.423**
+- Lexical cosine score: **0.410** (original 0.358; synonym 0.513)
+- Ollama cosine: **0.666**
+- Why relevant: 95% raw lexical cosine 0.410 + 5% Ollama cosine 0.666; original query 0.358, best synonym 0.513 (discounted 20%); 100% concept coverage.
 
 Article text:
 
-> Bond yields near 7-month lows NEW YORK (CNN/Money) - US Treasuries rallied early Monday, sending yields to their lowest levels in nearly seven months, as record high crude oil prices pressured equities.
+> Stocks End Up as Oil Hits Record Over \$52  NEW YORK (Reuters) - U.S. stocks advanced on Wednesday as  record crude oil prices above \$52 a barrel boosted energy  stocks like Exxon Mobil Corp.&lt;A HREF="http://www.investor.reuters.com/FullQuote.aspx?ticker=XOM.N target=/stocks/quickinfo/fullquote"&gt;XOM.N&lt;/A&gt;.
 
-### DOC_070 — Business
+### DOC_00843 — Business
 
-- Relevance score: **0.180**
-- Lexical cosine score: **0.157** (original 0.126; synonym 0.196)
-- Ollama cosine: **0.618**
-- Why relevant: 95% raw lexical cosine 0.157 + 5% Ollama cosine 0.618; original query 0.126, best synonym 0.196 (discounted 20%); 100% concept coverage.
-
-Article text:
-
-> Trucking Firm Takes a Tumble Trucking stocks offer extremely attractive long-term valuations. What about SCS Transportation?
-
-### DOC_182 — Business
-
-- Relevance score: **0.175**
-- Lexical cosine score: **0.155** (original 0.000; synonym 0.193)
-- Ollama cosine: **0.560**
-- Why relevant: 95% raw lexical cosine 0.155 + 5% Ollama cosine 0.560; original query 0.000, best synonym 0.193 (discounted 20%); 100% concept coverage.
+- Relevance score: **0.420**
+- Lexical cosine score: **0.408** (original 0.090; synonym 0.510)
+- Ollama cosine: **0.635**
+- Why relevant: 95% raw lexical cosine 0.408 + 5% Ollama cosine 0.635; original query 0.090, best synonym 0.510 (discounted 20%); 100% concept coverage.
 
 Article text:
 
-> Rejecting Rite Aid Shares of drugstore chain Rite Aid (NYSE: RAD) needed some bandages and maybe a smear of soothing ointment this morning as they were scraped by investors for a 13 drop.
+> S.E.C. Warns American Exchange Officials of Civil Charges The top three executives of the American Stock Exchange may face civil charges for failing to properly enforce the exchange's rules.
 
-### DOC_150 — Business
+### DOC_03977 — Business
 
-- Relevance score: **0.159**
-- Lexical cosine score: **0.136** (original 0.000; synonym 0.169)
-- Ollama cosine: **0.602**
-- Why relevant: 95% raw lexical cosine 0.136 + 5% Ollama cosine 0.602; original query 0.000, best synonym 0.169 (discounted 20%); 100% concept coverage.
-
-Article text:
-
-> China Resources To Issue 57.97M Shrs For Supermarket Buys HONG KONG (Dow Jones)--China Resources Enterprise Ltd. (0291.HK) said it will issue 57.97 million new shares to its parent China Resources (Holdings) Co.
-
-### DOC_015 — Business
-
-- Relevance score: **0.150**
-- Lexical cosine score: **0.122** (original 0.098; synonym 0.153)
-- Ollama cosine: **0.683**
-- Why relevant: 95% raw lexical cosine 0.122 + 5% Ollama cosine 0.683; original query 0.098, best synonym 0.153 (discounted 20%); 100% concept coverage.
+- Relevance score: **0.416**
+- Lexical cosine score: **0.401** (original 0.401; synonym 0.338)
+- Ollama cosine: **0.714**
+- Why relevant: 95% raw lexical cosine 0.401 + 5% Ollama cosine 0.714; original query 0.401, best synonym 0.338 (discounted 20%); 100% concept coverage.
 
 Article text:
 
-> Oracle acquisition of PeopleSoft leads flurry of deals NEW YORK (CBS.MW) -- US stocks closed higher Monday, with the Dow Jones Industrial Average ending at its best level in more than nine months amid better-than-expected economic data and merger-related optimism.
+> Stocks Seen Higher as Oil Eases Its Grip  NEW YORK (Reuters) - Stock futures pointed to a slightly  higher market open on Tuesday as crude oil prices eased for a  third day, giving hope to investors that costly oil was  loosening its grip on the stock market.
 
-### DOC_045 — Business
+### DOC_03068 — Business
 
-- Relevance score: **0.149**
-- Lexical cosine score: **0.125** (original 0.100; synonym 0.156)
-- Ollama cosine: **0.618**
-- Why relevant: 95% raw lexical cosine 0.125 + 5% Ollama cosine 0.618; original query 0.100, best synonym 0.156 (discounted 20%); 100% concept coverage.
-
-Article text:
-
-> Online bidding firms seek bounce from insurance industry scandal Customers in search of a cheap airfare, antiques or a stock trade can scan the Web for good deals. But when it comes time for companies to buy group insurance policies, they #39;ve largely 
-
-### DOC_075 — Business
-
-- Relevance score: **0.149**
-- Lexical cosine score: **0.127** (original 0.102; synonym 0.159)
-- Ollama cosine: **0.569**
-- Why relevant: 95% raw lexical cosine 0.127 + 5% Ollama cosine 0.569; original query 0.102, best synonym 0.159 (discounted 20%); 100% concept coverage.
+- Relevance score: **0.400**
+- Lexical cosine score: **0.387** (original 0.338; synonym 0.483)
+- Ollama cosine: **0.662**
+- Why relevant: 95% raw lexical cosine 0.387 + 5% Ollama cosine 0.662; original query 0.338, best synonym 0.483 (discounted 20%); 100% concept coverage.
 
 Article text:
 
-> Sprint Near Deal to Buy Nextel -Sources (Reuters) Reuters - Sprint Corp. is close to\an agreement to buy Nextel Communications Inc. for about  #36;35\billion in a mostly stock deal that would combine the No. 3 and
+> Blue Chip Stocks Fall, Techs Rise  NEW YORK (Reuters) - U.S. blue chip stocks were lower on  Friday after a profit warning from aluminum maker Alcoa Inc.   &lt;A HREF="http://www.investor.reuters.com/FullQuote.aspx?ticker=AA.N target=/stocks/quickinfo/fullquote"&gt;AA.N&lt;/A&gt;, but technology stocks edged higher after a judge  rejected a government bid to block a takeover of PeopleSoft  Inc. &lt;A HREF="http://www.investor.reuters.com/FullQuote.aspx?ticker=PSFT.O target=/stocks/quickinfo/fullquote"&gt;PSFT.O&lt;/A&gt; by Oracle Corp.&lt;A HREF="http://www.investor.reuters.com/FullQuote.aspx?ticker=ORCL.O target=/stocks/quickinfo/fullquote"&gt;ORCL.O&lt;/A&gt;.
+
+### DOC_07582 — Business
+
+- Relevance score: **0.399**
+- Lexical cosine score: **0.382** (original 0.382; synonym 0.267)
+- Ollama cosine: **0.736**
+- Why relevant: 95% raw lexical cosine 0.382 + 5% Ollama cosine 0.736; original query 0.382, best synonym 0.267 (discounted 20%); 100% concept coverage.
+
+Article text:
+
+> Stock market indicators turn positive as world oil prices retreat TORONTO (CP) - With oil prices receding, North American stock markets seem poised to advance Thursday, the last day of the financial third quarter for many corporations.
+
+### DOC_08446 — Business
+
+- Relevance score: **0.390**
+- Lexical cosine score: **0.373** (original 0.373; synonym 0.244)
+- Ollama cosine: **0.726**
+- Why relevant: 95% raw lexical cosine 0.373 + 5% Ollama cosine 0.726; original query 0.373, best synonym 0.244 (discounted 20%); 100% concept coverage.
+
+Article text:
+
+> US markets flat US stocks closed near the unchanged mark on Monday as investors took a breath following significant gains in the market so far this month.
+
+### DOC_04086 — Business
+
+- Relevance score: **0.389**
+- Lexical cosine score: **0.373** (original 0.326; synonym 0.466)
+- Ollama cosine: **0.690**
+- Why relevant: 95% raw lexical cosine 0.373 + 5% Ollama cosine 0.690; original query 0.326, best synonym 0.466 (discounted 20%); 100% concept coverage.
+
+Article text:
+
+> Stocks to Watch  ORACLE CORP. &lt;A HREF="http://www.investor.reuters.com/FullQuote.aspx?ticker=ORCL.O target=/stocks/quickinfo/fullquote"&gt;ORCL.O&lt;/A&gt;:
+
+### DOC_08963 — Business
+
+- Relevance score: **0.387**
+- Lexical cosine score: **0.371** (original 0.324; synonym 0.464)
+- Ollama cosine: **0.692**
+- Why relevant: 95% raw lexical cosine 0.371 + 5% Ollama cosine 0.692; original query 0.324, best synonym 0.464 (discounted 20%); 100% concept coverage.
+
+Article text:
+
+> Stocks Open Lower; Intel, Oil Stocks Down  NEW YORK (Reuters) - U.S. stocks opened slightly lower on  Monday as chip maker Intel Corp. &lt;A HREF="http://www.investor.reuters.com/FullQuote.aspx?ticker=INTC.O target=/stocks/quickinfo/fullquote"&gt;INTC.O&lt;/A&gt; fell after a broker  downgrade, weakening technology shares, while a drop in crude  prices hurt energy companies such as Exxon Mobil Corp &lt;A HREF="http://www.investor.reuters.com/FullQuote.aspx?ticker=XOM.N target=/stocks/quickinfo/fullquote"&gt;XOM.N&lt;/A&gt;.
+
+### DOC_09284 — Business
+
+- Relevance score: **0.381**
+- Lexical cosine score: **0.366** (original 0.319; synonym 0.457)
+- Ollama cosine: **0.673**
+- Why relevant: 95% raw lexical cosine 0.366 + 5% Ollama cosine 0.673; original query 0.319, best synonym 0.457 (discounted 20%); 100% concept coverage.
+
+Article text:
+
+> Stocks Up on Sears Deal, But Gains Lag   NEW YORK (Reuters) - Stocks rose on Wednesday after news  of an \$11.5 billion retailing deal and solid earnings from  computer maker Hewlett-Packard Co. &lt;A HREF="http://www.investor.reuters.com/FullQuote.aspx?ticker=HPQ.N target=/stocks/quickinfo/fullquote"&gt;HPQ.N&lt;/A&gt;, but a rise in oil  prices caused stocks to trim gains.
 
 ## Global economy
 
-Retrieved IDs: DOC_010, DOC_162, DOC_128, DOC_058
+Retrieved IDs: DOC_04294, DOC_05668, DOC_07168, DOC_05369, DOC_09870, DOC_08204, DOC_07322, DOC_01638, DOC_07663, DOC_06159
 
-### DOC_010 — Business
+### DOC_04294 — Business
 
-- Relevance score: **0.253**
-- Lexical cosine score: **0.235** (original 0.235; synonym 0.000)
-- Ollama cosine: **0.588**
-- Why relevant: 95% raw lexical cosine 0.235 + 5% Ollama cosine 0.588; original query 0.235, best synonym 0.000 (discounted 20%); 50% concept coverage.
-
-Article text:
-
-> Economy builds steam in KC Fed district The economy continued to strengthen in September and early October in the Great Plains and Rocky Mountain regions covered by the Tenth Federal Reserve District, the Federal Reserve Bank of Kansas City said Wednesday.
-
-### DOC_162 — Business
-
-- Relevance score: **0.149**
-- Lexical cosine score: **0.129** (original 0.129; synonym 0.000)
-- Ollama cosine: **0.523**
-- Why relevant: 95% raw lexical cosine 0.129 + 5% Ollama cosine 0.523; original query 0.129, best synonym 0.000 (discounted 20%); 50% concept coverage.
+- Relevance score: **0.624**
+- Lexical cosine score: **0.617** (original 0.617; synonym 0.000)
+- Ollama cosine: **0.763**
+- Why relevant: 95% raw lexical cosine 0.617 + 5% Ollama cosine 0.763; original query 0.617, best synonym 0.000 (discounted 20%); 100% concept coverage.
 
 Article text:
 
-> Lehman Brothers Names Christopher M. O #39;Meara Chief Financial &lt;b&gt;...&lt;/b&gt; NEW YORK, Nov. 29 /PRNewswire-FirstCall/ -- Lehman Brothers, the global investment bank, today announced that Christopher M. O #39;Meara, 43, has been named Chief Financial Officer.
+> Can global economy recover in  #39;05? For quite sometime now, global economy has been under a lot of pressure. The war in Iraq, the US current account deficit and resulting falling dollar, oil deficit have all contributed to a slowdown in the global economy.
 
-### DOC_128 — Business
+### DOC_05668 — Business
 
-- Relevance score: **0.140**
-- Lexical cosine score: **0.117** (original 0.117; synonym 0.000)
-- Ollama cosine: **0.579**
-- Why relevant: 95% raw lexical cosine 0.117 + 5% Ollama cosine 0.579; original query 0.117, best synonym 0.000 (discounted 20%); 50% concept coverage.
-
-Article text:
-
-> US manufacturing activity picks up, construction surges to record &lt;b&gt;...&lt;/b&gt; US manufacturing activity remained strong in September and construction spending surged to a record high in August, according to a pair of reports issued Friday that provided an optimistic look at the sturdiness of the economy.
-
-### DOC_058 — Business
-
-- Relevance score: **0.124**
-- Lexical cosine score: **0.000** (original 0.000; synonym 0.000)
-- Ollama cosine: **0.618**
-- Why relevant: Ollama cosine 0.618; semantic-only candidates require cosine >= 0.600; 0% literal query-term coverage.
+- Relevance score: **0.356**
+- Lexical cosine score: **0.337** (original 0.337; synonym 0.000)
+- Ollama cosine: **0.715**
+- Why relevant: 95% raw lexical cosine 0.337 + 5% Ollama cosine 0.715; original query 0.337, best synonym 0.000 (discounted 20%); 100% concept coverage.
 
 Article text:
 
-> Weak industrial output weighs on British growth (AFP) AFP - Britain's industrial sector appears to have been a bigger drag on overall economic growth in the third quarter than was first assumed.
+> IMF: World economy set for strongest growth in 30 years The global economy should register its strongest growth in 30 years in 2004 despite soaring oil prices, which are expected to restrain the US expansion a bit, the International Monetary Fund said Wednesday.
+
+### DOC_07168 — Business
+
+- Relevance score: **0.345**
+- Lexical cosine score: **0.323** (original 0.323; synonym 0.000)
+- Ollama cosine: **0.771**
+- Why relevant: 95% raw lexical cosine 0.323 + 5% Ollama cosine 0.771; original query 0.323, best synonym 0.000 (discounted 20%); 100% concept coverage.
+
+Article text:
+
+> Guest Column Addressing Global Imbalances is Within the Realm of &lt;b&gt;...&lt;/b&gt; THE global economy is slowly recovering, and with it hopes for a sustained period of economic growth in all regions. South Africa #39;s economic future is tied to that of the rest of the world and for this reason 
+
+### DOC_05369 — Business
+
+- Relevance score: **0.330**
+- Lexical cosine score: **0.314** (original 0.314; synonym 0.000)
+- Ollama cosine: **0.649**
+- Why relevant: 95% raw lexical cosine 0.314 + 5% Ollama cosine 0.649; original query 0.314, best synonym 0.000 (discounted 20%); 50% concept coverage.
+
+Article text:
+
+> Economy adds 114,000 jobs; four year job growth still negative On the campaign trail today, President Bush stressed that the economy  quot;is strong and getting stronger, quot; after the Labor Department released data showing that the economy gained 144,000 jobs in August.
+
+### DOC_09870 — Business
+
+- Relevance score: **0.293**
+- Lexical cosine score: **0.273** (original 0.273; synonym 0.000)
+- Ollama cosine: **0.678**
+- Why relevant: 95% raw lexical cosine 0.273 + 5% Ollama cosine 0.678; original query 0.273, best synonym 0.000 (discounted 20%); 100% concept coverage.
+
+Article text:
+
+> Global Funds Offer Broad Exposure (AP) AP - With the U.S. economy likely to slow next year, many investors are looking to add more international exposure to their portfolios in hopes of winning higher returns. A number of global mutual funds offer what seems like easy one-stop shopping, but experts warn that all are not created equal.
+
+### DOC_08204 — Business
+
+- Relevance score: **0.289**
+- Lexical cosine score: **0.271** (original 0.271; synonym 0.000)
+- Ollama cosine: **0.630**
+- Why relevant: 95% raw lexical cosine 0.271 + 5% Ollama cosine 0.630; original query 0.271, best synonym 0.000 (discounted 20%); 50% concept coverage.
+
+Article text:
+
+> Treasury Official Sees US Economy Spurt The US economy will expand by 4 percent this year, sustaining the recovery begun in 2002, a senior US Treasury official said Sunday.
+
+### DOC_07322 — Business
+
+- Relevance score: **0.274**
+- Lexical cosine score: **0.256** (original 0.256; synonym 0.000)
+- Ollama cosine: **0.621**
+- Why relevant: 95% raw lexical cosine 0.256 + 5% Ollama cosine 0.621; original query 0.256, best synonym 0.000 (discounted 20%); 50% concept coverage.
+
+Article text:
+
+> Growth Rate of Economy Edged Higher Over Summer The economy picked up a little more speed during the summer quarter from July through September, expanding at a 3.7 percent annual rate, the government reported yesterday.
+
+### DOC_01638 — Business
+
+- Relevance score: **0.274**
+- Lexical cosine score: **0.254** (original 0.254; synonym 0.000)
+- Ollama cosine: **0.649**
+- Why relevant: 95% raw lexical cosine 0.254 + 5% Ollama cosine 0.649; original query 0.254, best synonym 0.000 (discounted 20%); 50% concept coverage.
+
+Article text:
+
+> Economy Grows at 3.3 Percent Rate in 2Q (AP) AP - The U.S. economy grew at an annual rate of 3.3 percent in the spring, the government reported Wednesday. That was significantly better than a previous estimate but still the weakest showing in more than a year.
+
+### DOC_07663 — Business
+
+- Relevance score: **0.265**
+- Lexical cosine score: **0.245** (original 0.245; synonym 0.000)
+- Ollama cosine: **0.651**
+- Why relevant: 95% raw lexical cosine 0.245 + 5% Ollama cosine 0.651; original query 0.245, best synonym 0.000 (discounted 20%); 50% concept coverage.
+
+Article text:
+
+> Expanding economy confirmed With the economy continuing to rank as a top factor in the upcoming election, the latest  quot;beige book quot; confirms that economic activity continued to expand through early October.
+
+### DOC_06159 — Business
+
+- Relevance score: **0.264**
+- Lexical cosine score: **0.245** (original 0.245; synonym 0.000)
+- Ollama cosine: **0.611**
+- Why relevant: 95% raw lexical cosine 0.245 + 5% Ollama cosine 0.611; original query 0.245, best synonym 0.000 (discounted 20%); 50% concept coverage.
+
+Article text:
+
+> Oil price surge  #39;threatens global growth #39; The German finance minister, Hans Eichel, today warned that global growth would be at risk if oil prices remained at their current levels.

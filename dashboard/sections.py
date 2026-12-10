@@ -150,7 +150,7 @@ def render_search_analytics(benchmark_path, search_history):
 
 
 def render_retrieval_evaluation(evaluation_path, documents=None):
-    _section_header("Retrieval Evaluation", "Precision@5 and Recall@5 computed from the existing relevance judgments.")
+    _section_header("Retrieval Evaluation", "Binary retrieval metrics computed only for complete, content-verified judgment pools.")
     if documents is not None:
         invalid = invalid_relevance_judgments(RELEVANCE_JUDGMENTS, documents["document_id"])
         if invalid:
@@ -179,52 +179,54 @@ def render_retrieval_evaluation(evaluation_path, documents=None):
         return
     st.caption(f"Showing {len(COMPLETE_JUDGMENT_QUERIES)} complete content-verified query judgment(s); other legacy mappings remain unresolved.")
 
-    metric_pairs = [
-        ("Keyword", "Keyword Precision@5", "Keyword Recall@5"),
-        ("TF-IDF", "TF-IDF Precision@5", "TF-IDF Recall@5"),
-        ("Hybrid", "Hybrid Precision@5", "Hybrid Recall@5"),
-    ]
-    available = [(label, p_col, r_col) for label, p_col, r_col in metric_pairs
-                 if p_col in results.columns and r_col in results.columns]
+    metric_names = ["Precision@5", "Recall@5", "F1@5", "nDCG@5"]
+    methods = ["Keyword", "TF-IDF", "Semantic", "Hybrid"]
+    available = {
+        method: {metric: f"{method} {metric}" for metric in metric_names
+                 if f"{method} {metric}" in results.columns}
+        for method in methods
+    }
+    available = {method: columns for method, columns in available.items() if columns}
     if not available:
-        # Backward-compatible view for the existing baseline-vs-hybrid CSV schema.
-        legacy_pairs = [
-            ("Before (keyword + TF-IDF)", "Before Precision@5", "Before Recall@5"),
-            ("After (hybrid)", "After Precision@5", "After Recall@5"),
-        ]
-        available = [(label, p_col, r_col) for label, p_col, r_col in legacy_pairs
-                     if p_col in results.columns and r_col in results.columns]
+        # Backward-compatible support for prior baseline-vs-hybrid CSV files.
+        legacy_pairs = {
+            "Before (keyword + TF-IDF)": {metric: f"Before {metric}" for metric in metric_names[:2]},
+            "After (hybrid)": {metric: f"After {metric}" for metric in metric_names[:2]},
+        }
+        available = {
+            method: {metric: column for metric, column in columns.items() if column in results.columns}
+            for method, columns in legacy_pairs.items()
+        }
+        available = {method: columns for method, columns in available.items() if columns}
     if not available:
         st.warning("Evaluation CSV does not contain recognized Precision@5 and Recall@5 columns.")
         st.dataframe(results, width="stretch", hide_index=True)
         return
 
     average_rows = []
-    for label, precision_col, recall_col in available:
-        average_rows.extend([
-            {"Method": label, "Metric": "Precision@5", "Score": results[precision_col].mean()},
-            {"Method": label, "Metric": "Recall@5", "Score": results[recall_col].mean()},
-        ])
-    averages = pd.DataFrame(average_rows)
-    cards = st.columns(len(available) * 2)
-    for idx, row in enumerate(averages.itertuples(index=False)):
-        cards[idx].metric(f"{row.Method} {row.Metric}", f"{row.Score:.3f}")
+    for method, columns in available.items():
+        row = {"Method": method}
+        for metric, column in columns.items():
+            row[metric] = results[column].mean()
+        average_rows.append(row)
+    st.subheader("Mean metrics over complete judgment pools")
+    st.dataframe(pd.DataFrame(average_rows), width="stretch", hide_index=True)
 
-    st.subheader("Precision@5 comparison")
-    precision_data = results.melt(id_vars="Query", value_vars=[p for _, p, _ in available],
-                                  var_name="Method", value_name="Precision@5")
-    precision_data["Method"] = precision_data["Method"].str.replace(" Precision@5", "", regex=False)
-    _plotly(px.bar(precision_data, x="Query", y="Precision@5", color="Method", barmode="group",
-                   color_discrete_sequence=["#3B82F6", "#F59E0B", "#10B981"]), "precision_comparison")
+    for metric in metric_names:
+        columns = [column for values in available.values() for name, column in values.items() if name == metric]
+        if not columns:
+            continue
+        st.subheader(f"{metric} comparison")
+        plot_data = results.melt(id_vars="Query", value_vars=columns, var_name="Method", value_name=metric)
+        for method, values in available.items():
+            column = values.get(metric)
+            if column:
+                plot_data.loc[plot_data["Method"] == column, "Method"] = method
+        _plotly(px.bar(plot_data, x="Query", y=metric, color="Method", barmode="group",
+                       color_discrete_sequence=["#3B82F6", "#F59E0B", "#10B981", "#8B5CF6"]),
+                f"{metric.lower().replace('@', '_')}_comparison")
 
-    st.subheader("Recall@5 comparison")
-    recall_data = results.melt(id_vars="Query", value_vars=[r for _, _, r in available],
-                               var_name="Method", value_name="Recall@5")
-    recall_data["Method"] = recall_data["Method"].str.replace(" Recall@5", "", regex=False)
-    _plotly(px.bar(recall_data, x="Query", y="Recall@5", color="Method", barmode="group",
-                   color_discrete_sequence=["#3B82F6", "#F59E0B", "#10B981"]), "recall_comparison")
-
-    st.caption("Scores are calculated against the project's manually maintained relevance judgments; these judgments are provisional.")
+    st.caption("Only complete content-verified query pools are included. See the judgment crosswalk for unresolved legacy labels.")
     st.dataframe(results, width="stretch", hide_index=True)
 
 

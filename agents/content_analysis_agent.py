@@ -3,7 +3,7 @@ import re
 from agents.ollama_client import OllamaClient
 from agents.diagnostics import (
     cited_document_ids,
-    evidence_classifications_from_analysis,
+    evidence_labels_from_analysis,
     safe_error_message,
 )
 from search_engine.preprocessing import preprocess_text
@@ -39,23 +39,32 @@ def _apply_scope_guard(query, documents, analysis):
     return adjusted
 
 
-def _sanitize_analysis_consistency(analysis):
-    """Drop summary claims that conflict with the article classifications."""
-    supported = evidence_classifications_from_analysis(analysis)
-    if not supported:
-        return analysis
-    lines = []
-    for line in analysis.splitlines():
-        if re.search(r"(?i)no sufficiently relevant articles? (?:were )?found", line):
-            continue
-        # Keep per-document classifications, but only summarize facts whose
-        # citations are present in the DIRECT/PARTIAL evidence set.
-        is_classification = bool(re.search(r"\b(?:DIRECT|PARTIAL|IRRELEVANT)\b", line, flags=re.IGNORECASE))
-        line_ids = cited_document_ids(line)
-        if line_ids and not is_classification and not set(line_ids).issubset(supported):
-            continue
-        lines.append(line)
-    return "\n".join(lines).strip()
+def _ground_analysis_output(analysis, documents):
+    """Keep model classifications, then construct facts only from verbatim articles."""
+    valid_ids = {str(document["document_id"]) for document in documents}
+    classifications = {
+        document_id: label
+        for document_id, label in evidence_labels_from_analysis(analysis).items()
+        if document_id in valid_ids
+    }
+
+    lines = ["Article evidence classifications:"]
+    for document in documents:
+        document_id = str(document["document_id"])
+        label = classifications.get(document_id, "UNCLASSIFIED")
+        lines.append(f"[{document_id}] - {label}")
+    eligible = [
+        document for document in documents
+        if classifications.get(str(document["document_id"])) in {"DIRECT", "PARTIAL"}
+    ]
+    if eligible:
+        lines.extend(["", "Verbatim article evidence:"])
+        for document in eligible:
+            document_id = str(document["document_id"])
+            text = re.sub(r"\s+", " ", str(document.get("text", ""))).strip()
+            if text:
+                lines.append(f"[{document_id}] - SOURCE_TEXT: {text}")
+    return "\n".join(lines)
 
 
 class ContentAnalysisAgent:
@@ -96,7 +105,7 @@ class ContentAnalysisAgent:
         try:
             answer = self.client.generate(prompt)
             answer = _apply_scope_guard(query, documents, answer)
-            answer = _sanitize_analysis_consistency(answer)
+            answer = _ground_analysis_output(answer, documents)
             self.last_status = "completed"
             self.last_error = ""
             self.last_diagnostics = {

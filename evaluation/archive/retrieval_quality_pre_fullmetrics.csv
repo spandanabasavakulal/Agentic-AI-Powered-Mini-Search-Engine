@@ -1,0 +1,2 @@
+Query,Keyword Precision@5,Keyword Recall@5,TF-IDF Precision@5,TF-IDF Recall@5,Hybrid Precision@5,Hybrid Recall@5,Keyword Results,TF-IDF Results,Hybrid Results,Keyword Top 5 IDs,TF-IDF Top 5 IDs,Hybrid Top 5 IDs
+soccer,0.2,0.5,0.0,0.0,0.0,0.0,30,5,10,"DOC_00519, DOC_00943, DOC_01002, DOC_01524, DOC_01781","DOC_09721, DOC_09026, DOC_04326, DOC_06524, DOC_00943","DOC_09721, DOC_09026, DOC_04326, DOC_06524, DOC_00943"

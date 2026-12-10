@@ -1,4 +1,5 @@
 """Generate concise answers from explicitly supported article evidence."""
+import html
 import re
 
 from agents.diagnostics import cited_document_ids, evidence_classifications_from_analysis, safe_error_message
@@ -100,12 +101,15 @@ class AnswerGenerationAgent:
         classification_by_id = evidence_classifications_from_analysis(analysis)
         prompt = (
             "Answer using only the complete Content Analysis and the supplied articles. Return one JSON object "
-            "with this schema: {\"claims\":[{\"text\":\"one atomic factual sentence\", "
+            "with this schema: {\"claims\":[{\"text\":\"one exact sentence copied verbatim from one article\", "
             "\"citations\":[\"ID_FROM_ALLOWED_LIST\"]}]}. "
             "Use an empty claims array when no article supports any part of the query. Do not include prose outside "
             "the JSON object. The schema value is a placeholder; never copy it. Use only IDs from the explicit "
             f"allowed list: {', '.join(sorted(allowed_ids))}.\n\n"
-            "Each claim must contain exactly one factual statement and cite every source needed to support it. Use "
+            "Each claim must contain one factual sentence copied verbatim from exactly one supplied article. Do not "
+            "paraphrase, combine articles, or add words to that sentence. Cite only that article. The sentence itself "
+            "is the supporting evidence and must occur exactly in its article after whitespace and HTML-entity "
+            "normalization. Omit claims that cannot be copied as a source sentence. Use "
             "only document IDs supplied below, and only articles Content Analysis classifies DIRECT or PARTIAL. "
             "Preserve the article's people, places, numbers, dates, scope, and relationships exactly. Never merge "
             "facts from separate stories. DIRECT evidence addresses the requested subject at its scope. PARTIAL "
@@ -168,6 +172,12 @@ class AnswerGenerationAgent:
                     if document_id in allowed_ids
                     and classification_by_id.get(document_id) in {"direct", "partial"}
                 ))
+                if len(valid_ids) != 1:
+                    valid_ids = []
+                    discarded_reasons.append("claim must cite exactly one classified source article")
+                elif not self._claim_is_verbatim(text, valid_ids[0], documents):
+                    valid_ids = []
+                    discarded_reasons.append("claim text is not verbatim in its cited article")
                 claim_validation_diagnostics.append({
                     "claim_type": "object" if isinstance(claim, dict) else "text",
                     "claim_fields": sorted(str(key) for key in claim.keys()) if isinstance(claim, dict) else [],
@@ -255,3 +265,15 @@ class AnswerGenerationAgent:
                 f"Ollama could not generate a cited answer ({self.last_error}). "
                 "The supplied articles passed the relevance threshold, but I cannot safely summarize them without the model."
             )
+
+    @staticmethod
+    def _claim_is_verbatim(claim, document_id, documents):
+        def normalize(value):
+            return re.sub(r"\s+", " ", html.unescape(str(value))).strip().casefold()
+
+        normalized_claim = normalize(claim)
+        for document in documents:
+            if str(document["document_id"]) == document_id:
+                source = normalize(document.get("text", ""))
+                return bool(normalized_claim) and normalized_claim in source
+        return False

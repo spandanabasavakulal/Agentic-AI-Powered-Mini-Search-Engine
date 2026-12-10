@@ -12,6 +12,11 @@ class KeywordSearch:
 
     def search(self, query, mode="OR"):
 
+        if not isinstance(query, str):
+            raise TypeError("query must be a string")
+        if not isinstance(mode, str) or mode.upper() not in {"OR", "AND"}:
+            raise ValueError("Mode must be OR or AND")
+
         start_time = time.perf_counter()
 
         # Process query
@@ -44,9 +49,6 @@ class KeywordSearch:
         elif mode.upper() == "OR":
 
             results = list(document_scores.keys())
-
-        else:
-            raise ValueError("Mode must be OR or AND")
 
         # Rank by matching query terms
         results.sort(
