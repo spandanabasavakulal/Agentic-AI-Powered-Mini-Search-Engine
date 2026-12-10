@@ -68,6 +68,19 @@ class TFIDFSearch:
 
         return results, execution_time
 
+    def score_all(self, query):
+        """Return raw cosine similarities for all indexed documents and elapsed time."""
+        start_time = time.perf_counter()
+        if self.tfidf_matrix is None:
+            raise ValueError("Build the TF-IDF index first.")
+        query_vector = self.vectorizer.transform([query])
+        similarities = cosine_similarity(query_vector, self.tfidf_matrix).flatten()
+        scores = {
+            str(row["document_id"]): float(similarities[idx])
+            for idx, (_, row) in enumerate(self.documents.iterrows())
+        }
+        return scores, time.perf_counter() - start_time
+
 
 if __name__ == "__main__":
 

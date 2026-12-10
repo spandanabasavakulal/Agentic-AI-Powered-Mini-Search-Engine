@@ -5,12 +5,11 @@ import nltk
 from nltk.corpus import stopwords
 from nltk.stem import WordNetLemmatizer
 
-# Download required NLTK resources
-nltk.download("stopwords")
-nltk.download("wordnet")
-nltk.download("omw-1.4")
-
-stop_words = set(stopwords.words("english"))
+# Use locally installed NLTK data without forcing a network download at import time.
+try:
+    stop_words = set(stopwords.words("english"))
+except LookupError:
+    stop_words = set("a an the and or but if while of at by for with about against between into through during before after above below to from up down in out on off over under again further then once here there when where why how all any both each few more most other some such no nor not only own same so than too very can will just is are was were be been being have has had do does did this that these those it its i we you they he she them our your".split())
 lemmatizer = WordNetLemmatizer()
 
 
@@ -28,17 +27,17 @@ def preprocess_text(text):
     # Tokenization
     tokens = text.split()
 
-    # Remove stop words and short tokens
+    # Keep two-letter AI/ML tokens so acronyms remain searchable.
     tokens = [
         word for word in tokens
-        if word not in stop_words and len(word) > 2
+        if word not in stop_words and (len(word) > 2 or word in {"ai", "ml"})
     ]
 
     # Lemmatization
-    tokens = [
-        lemmatizer.lemmatize(word)
-        for word in tokens
-    ]
+    try:
+        tokens = [lemmatizer.lemmatize(word) for word in tokens]
+    except LookupError:
+        pass
 
     return tokens
 

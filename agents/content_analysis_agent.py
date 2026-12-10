@@ -1,0 +1,115 @@
+import re
+
+from agents.ollama_client import OllamaClient
+from agents.diagnostics import (
+    cited_document_ids,
+    evidence_classifications_from_analysis,
+    safe_error_message,
+)
+from search_engine.preprocessing import preprocess_text
+
+
+def _apply_scope_guard(query, documents, analysis):
+    """Downgrade direct labels when the source does not cover a broad query scope."""
+    broad_markers = {"global", "world", "worldwide", "overall", "aggregate"}
+    query_terms = set(preprocess_text(query))
+    requested_scope = query_terms & broad_markers
+    if not requested_scope:
+        return analysis
+    core_terms = query_terms - broad_markers
+    text_by_id = {
+        str(document["document_id"]): str(document.get("text", ""))
+        for document in documents
+    }
+    adjusted = analysis
+    for document_id, text in text_by_id.items():
+        article_terms = set(preprocess_text(text))
+        has_scope = bool(article_terms & requested_scope)
+        has_topic = not core_terms or core_terms.issubset(article_terms)
+        if has_scope and has_topic:
+            continue
+        pattern = rf"(?m)^(.*\b{document_id}\b\]?\s*[-:]\s*)DIRECT(?:\s*[-:].*)?$"
+        adjusted = re.sub(
+            pattern,
+            r"\1PARTIAL - narrower source scope does not establish the broad query condition",
+            adjusted,
+            count=1,
+            flags=re.IGNORECASE,
+        )
+    return adjusted
+
+
+def _sanitize_analysis_consistency(analysis):
+    """Drop summary claims that conflict with the article classifications."""
+    supported = evidence_classifications_from_analysis(analysis)
+    if not supported:
+        return analysis
+    lines = []
+    for line in analysis.splitlines():
+        if re.search(r"(?i)no sufficiently relevant articles? (?:were )?found", line):
+            continue
+        # Keep per-document classifications, but only summarize facts whose
+        # citations are present in the DIRECT/PARTIAL evidence set.
+        is_classification = bool(re.search(r"\b(?:DIRECT|PARTIAL|IRRELEVANT)\b", line, flags=re.IGNORECASE))
+        line_ids = cited_document_ids(line)
+        if line_ids and not is_classification and not set(line_ids).issubset(supported):
+            continue
+        lines.append(line)
+    return "\n".join(lines).strip()
+
+
+class ContentAnalysisAgent:
+    def __init__(self, client=None):
+        self.client = client or OllamaClient()
+        self.last_status = "not run"
+        self.last_error = ""
+        self.last_diagnostics = {}
+
+    def analyze(self, query, documents):
+        if not documents:
+            self.last_status = "skipped"
+            self.last_error = ""
+            self.last_diagnostics = {"input_document_ids": [], "analysis_chars": 0, "cited_document_ids": []}
+            return "No sufficiently relevant articles found in the dataset."
+        evidence = "\n".join(
+            f"[{d['document_id']}] (relevance {d['relevance_score']:.3f}) {d['text']}"
+            for d in documents
+        )
+        prompt = (
+            "You are the evidence analyst for a news search system. Classify every supplied article using the whole "
+            "article text and the requested topic's scope, not its ranking score. DIRECT means the article's main "
+            "facts address the requested subject at the requested scope. PARTIAL means it contains a concrete, "
+            "useful related fact but covers only a narrower region, subtopic, or aspect. IRRELEVANT means a word, "
+            "entity, organization, category, or semantic association overlaps without substantive evidence for the "
+            "request. Name overlap alone is not partial relevance.\n\n"
+            "Scope matters: evidence about one region, company, or country must not be described as proof of a "
+            "global or overall condition. For a broad global-economy query, a regional or national economic indicator "
+            "can be PARTIAL context only; a global bank's unrelated personnel story is IRRELEVANT. State this scope "
+            "limit explicitly. Do not infer causes, trends, or aggregate conditions from narrower evidence.\n\n"
+            "For each article, output one line in this exact form: [DOC_###] - DIRECT|PARTIAL|IRRELEVANT - reason. "
+            "Then summarize only concrete facts supported by DIRECT or PARTIAL articles, preserving the scope and "
+            "citing each fact with its own source ID. Keep direct and partial findings separate. If no item supports "
+            "any part, state that no sufficiently relevant articles were found. Do not add outside facts.\n\n"
+            f"User query: {query}\n\nRanked AG News excerpts:\n{evidence}"
+        )
+        try:
+            answer = self.client.generate(prompt)
+            answer = _apply_scope_guard(query, documents, answer)
+            answer = _sanitize_analysis_consistency(answer)
+            self.last_status = "completed"
+            self.last_error = ""
+            self.last_diagnostics = {
+                "input_document_ids": [str(d["document_id"]) for d in documents],
+                "analysis_chars": len(answer),
+                "cited_document_ids": cited_document_ids(answer),
+            }
+            return answer
+        except Exception as error:
+            self.last_status = "fallback"
+            self.last_error = safe_error_message(error)
+            self.last_diagnostics = {
+                "input_document_ids": [str(d["document_id"]) for d in documents],
+                "analysis_chars": 0,
+                "cited_document_ids": [],
+            }
+            return f"Article analysis could not be generated because Ollama is unavailable ({self.last_error}). Only articles that passed the relevance threshold were supplied."

@@ -1,0 +1,9 @@
+datasets>=2.18
+langgraph>=0.2
+nltk>=3.8
+numpy>=1.26
+pandas>=2.1
+plotly>=5.18
+requests>=2.31
+scikit-learn>=1.4
+streamlit>=1.32

@@ -1,6 +1,6 @@
-Query,Keyword Precision@5,Keyword Recall@5,TF-IDF Precision@5,TF-IDF Recall@5
-technology business,0.4,0.4,1.0,1.0
-stock market economy,0.4,0.5,0.8,1.0
-computer software,0.6,0.6,0.8,0.8
-government international news,0.0,0.0,0.2,0.09090909090909091
-soccer,0.4,1.0,0.4,1.0
+Query,Keyword Precision@5,Keyword Recall@5,TF-IDF Precision@5,TF-IDF Recall@5,Hybrid Precision@5,Hybrid Recall@5,Keyword Results,TF-IDF Results,Hybrid Results,Keyword Top 5 IDs,TF-IDF Top 5 IDs,Hybrid Top 5 IDs
+technology business,0.4,0.4,1.0,1.0,1.0,1.0,15,5,10,"DOC_008, DOC_020, DOC_021, DOC_042, DOC_048","DOC_021, DOC_127, DOC_108, DOC_020, DOC_132","DOC_021, DOC_127, DOC_108, DOC_132, DOC_020"
+stock market economy,0.4,0.5,0.8,1.0,0.8,1.0,12,5,10,"DOC_035, DOC_010, DOC_015, DOC_045, DOC_070","DOC_010, DOC_035, DOC_099, DOC_101, DOC_103","DOC_099, DOC_010, DOC_101, DOC_035, DOC_185"
+computer software,0.6,0.6,0.8,0.8,0.8,0.8,11,5,10,"DOC_008, DOC_009, DOC_027, DOC_046, DOC_072","DOC_008, DOC_197, DOC_009, DOC_095, DOC_046","DOC_008, DOC_197, DOC_009, DOC_046, DOC_095"
+government international news,0.0,0.0,0.2,0.09090909090909091,0.2,0.09090909090909091,24,5,3,"DOC_005, DOC_008, DOC_020, DOC_024, DOC_031","DOC_074, DOC_005, DOC_080, DOC_008, DOC_024","DOC_074, DOC_008, DOC_024"
+soccer,0.4,1.0,0.4,1.0,0.4,1.0,2,2,5,"DOC_151, DOC_187","DOC_187, DOC_151","DOC_187, DOC_151, DOC_055, DOC_004, DOC_114"

@@ -1,91 +1,46 @@
-
-import requests
-import json
+from agents.ollama_client import OllamaClient
+from agents.diagnostics import safe_error_message
+from search_engine.preprocessing import preprocess_text
+from search_engine.query_expansion import meaningful_expansion
 
 
 class QueryUnderstandingAgent:
-
-    def __init__(self, model="llama3.2:latest"):
-        self.model = model
-        self.api_url = "http://localhost:11434/api/chat"
+    def __init__(self, client=None):
+        self.client = client or OllamaClient()
+        self.last_error = ""
 
     def understand_query(self, user_query):
-
-        prompt = f"""
-        You are a Query Understanding Agent for a news search engine.
-
-        Analyze the user's search query and return:
-        1. intent: The user's search intention.
-        2. topic: The main subject.
-        3. keywords: A list of important search keywords.
-        4. expanded_query: A broader search query using relevant terms.
-
-        Return only valid JSON in this format:
-        {{
-            "intent": "string",
-            "topic": "string",
-            "keywords": ["word1", "word2"],
-            "expanded_query": "string"
-        }}
-
-        User query: {user_query}
-        """
-
-        payload = {
-            "model": self.model,
-            "messages": [
-                {
-                    "role": "user",
-                    "content": prompt
-                }
-            ],
-            "format": "json",
-            "stream": False,
-            "options": {
-                "temperature": 0.1
-            }
-        }
-
+        prompt = f'''Analyze this news search query and return JSON with string fields "intent", "topic", "expanded_query", and an array of concise "keywords". Suggest only direct synonyms; do not add related events, organizations, or broader topics. Do not answer the query.\nQuery: {user_query}'''
+        aliases = meaningful_expansion(user_query)
+        safe_expansion = " ".join([user_query, *aliases])
         try:
-            response = requests.post(
-                self.api_url,
-                json=payload,
-                timeout=120
-            )
-
-            response.raise_for_status()
-
-            result = response.json()
-            content = result["message"]["content"]
-
-            parsed_result = json.loads(content)
-
+            parsed = self.client.generate(prompt, json_mode=True)
+            if not isinstance(parsed, dict):
+                raise ValueError("Expected a JSON object")
+            self.last_error = ""
+            keywords = parsed.get("keywords", [])
+            if not isinstance(keywords, list):
+                keywords = []
             return {
                 "original_query": user_query,
-                "intent": parsed_result["intent"],
-                "topic": parsed_result["topic"],
-                "keywords": parsed_result["keywords"],
-                "expanded_query": parsed_result["expanded_query"]
+                "intent": str(parsed.get("intent", "Find relevant news")),
+                "topic": str(parsed.get("topic", user_query)),
+                "keywords": list(dict.fromkeys(preprocess_text(user_query) + [word.lower() for word in aliases])),
+                # Free-form LLM expansions can drift. Keep for transparency, but do not feed it to retrieval.
+                "expanded_query": safe_expansion,
+                "model_expansion": str(parsed.get("expanded_query", "")).strip(),
+                "used_fallback": False,
             }
-
-        except requests.exceptions.RequestException as error:
-            print("Ollama connection error:", error)
-            return None
-
-        except (KeyError, ValueError, TypeError) as error:
-            print("Invalid model response:", error)
-            return None
-
-
-if __name__ == "__main__":
-
-    agent = QueryUnderstandingAgent()
-
-    query = "Find news about artificial intelligence in healthcare"
-
-    result = agent.understand_query(query)
-
-    print("\nQUERY UNDERSTANDING AGENT OUTPUT")
-
-    if result:
-        print(json.dumps(result, indent=4))
+        except Exception as error:
+            # Local search remains available when Ollama is stopped or returns invalid JSON.
+            self.last_error = safe_error_message(error)
+            words = list(dict.fromkeys(preprocess_text(user_query) + [word.lower() for word in aliases]))
+            return {
+                "original_query": user_query,
+                "intent": "Find news articles related to the query",
+                "topic": user_query,
+                "keywords": words,
+                "expanded_query": safe_expansion,
+                "used_fallback": True,
+                "fallback_error": self.last_error,
+            }

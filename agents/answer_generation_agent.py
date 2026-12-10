@@ -1,0 +1,217 @@
+"""Generate concise answers from explicitly supported article evidence."""
+import re
+
+from agents.diagnostics import cited_document_ids, evidence_classifications_from_analysis, safe_error_message
+from agents.ollama_client import OllamaClient
+
+
+NO_RESULTS = "No sufficiently relevant articles found in the dataset."
+
+
+def _article_excerpt_fallback(documents, classification_by_id):
+    """Show source text verbatim if the answer model cannot return validated claims."""
+    excerpts = []
+    for document in documents:
+        document_id = str(document["document_id"])
+        text = re.sub(r"\s+", " ", str(document.get("text", ""))).strip()
+        if document_id in classification_by_id and text:
+            excerpts.append((document_id, text, classification_by_id[document_id]))
+    if not excerpts:
+        return "", []
+    lines = [f'- "{text}" [{document_id}]' for document_id, text, _ in excerpts]
+    if any(level == "partial" for _, _, level in excerpts):
+        lines.extend([
+            "",
+            "**Evidence level: Partial.** These source excerpts are limited to the cited articles and do not establish "
+            "a complete answer at the query's requested scope.",
+        ])
+    answer = "**Showing classified source excerpts because the answer model output could not be validated.**\n\n" + "\n".join(lines)
+    return answer, excerpts
+
+
+def _deduplicate_claims(claims):
+    """Collapse repeated facts from the analysis and article excerpts."""
+    unique = []
+    for claim in claims:
+        text, level, ids = claim
+        tokens = set(re.findall(r"[a-z0-9]+", text.casefold()))
+        duplicate_index = None
+        for index, (other_text, _, other_ids) in enumerate(unique):
+            if set(ids) != set(other_ids):
+                continue
+            other_tokens = set(re.findall(r"[a-z0-9]+", other_text.casefold()))
+            denominator = min(len(tokens), len(other_tokens)) or 1
+            if len(tokens & other_tokens) / denominator >= 0.78:
+                duplicate_index = index
+                if len(tokens) > len(other_tokens):
+                    unique[index] = claim
+                break
+        if duplicate_index is None:
+            unique.append(claim)
+    return unique[:5]
+
+
+class AnswerGenerationAgent:
+    def __init__(self, client=None):
+        self.client = client or OllamaClient(timeout=180)
+        self.last_status = "not run"
+        self.last_error = ""
+        self.last_diagnostics = {}
+
+    def generate(self, query, analysis, documents):
+        if not documents:
+            self.last_status = "skipped"
+            self.last_error = ""
+            self.last_diagnostics = {
+                "input_document_ids": [],
+                "analysis_chars": len(analysis or ""),
+                "evidence_chars": 0,
+                "answer_chars": len(NO_RESULTS),
+                "cited_document_ids": [],
+                "discarded_claim_count": 0,
+            }
+            return NO_RESULTS
+
+        evidence = "\n".join(
+            f"[{doc['document_id']}] (relevance {doc['relevance_score']:.3f}) {doc['text']}"
+            for doc in documents
+        )
+        allowed_ids = {str(doc["document_id"]) for doc in documents}
+        classification_by_id = evidence_classifications_from_analysis(analysis)
+        prompt = (
+            "Answer using only the complete Content Analysis and the supplied articles. Return one JSON object "
+            "with this schema: {\"claims\":[{\"text\":\"one atomic factual sentence\", "
+            "\"citations\":[\"ID_FROM_ALLOWED_LIST\"]}]}. "
+            "Use an empty claims array when no article supports any part of the query. Do not include prose outside "
+            "the JSON object. The schema value is a placeholder; never copy it. Use only IDs from the explicit "
+            f"allowed list: {', '.join(sorted(allowed_ids))}.\n\n"
+            "Each claim must contain exactly one factual statement and cite every source needed to support it. Use "
+            "only document IDs supplied below, and only articles Content Analysis classifies DIRECT or PARTIAL. "
+            "Preserve the article's people, places, numbers, dates, scope, and relationships exactly. Never merge "
+            "facts from separate stories. DIRECT evidence addresses the requested subject at its scope. PARTIAL "
+            "evidence is narrower or contextual: label the claim partial and do not present it as proof of a broader "
+            "condition. For broad global or overall queries, regional indicators are partial evidence and cannot "
+            "establish a global trend. Do not treat topical association, semantic similarity, or a named organization "
+            "as evidence by itself. Do not add causes, background, limitations containing new facts, or speculation. "
+            "Return at most five short claims.\n\n"
+            f"Question: {query}\n\nComplete Content Analysis:\n{analysis}\n\n"
+            f"Eligible ranked article evidence:\n{evidence}"
+        )
+
+        try:
+            result = self.client.generate(prompt, json_mode=True, max_tokens=450)
+            if not isinstance(result, dict):
+                raise ValueError("Answer model returned an invalid JSON structure")
+
+            accepted_claims = []
+            discarded_claim_count = 0
+            discarded_reasons = []
+            raw_claims = result.get("claims", result.get("supported_claims", []))
+            if not isinstance(raw_claims, list):
+                raise ValueError("Answer model returned claims in an invalid format")
+            for claim in raw_claims:
+                if isinstance(claim, str):
+                    text = re.sub(r"\s+", " ", claim).strip()
+                    citations = cited_document_ids(text)
+                elif isinstance(claim, dict):
+                    text = re.sub(r"\s+", " ", str(claim.get("text", claim.get("claim", "")))).strip()
+                    citations = claim.get("citations", claim.get("citation", claim.get("sources", [])))
+                else:
+                    discarded_claim_count += 1
+                    discarded_reasons.append("claim is neither text nor object")
+                    continue
+                if isinstance(citations, str):
+                    citations = [citations]
+                if not citations:
+                    citations = cited_document_ids(text)
+                if not text or not isinstance(citations, list):
+                    discarded_claim_count += 1
+                    discarded_reasons.append("missing claim text or citations are not a list")
+                    continue
+                normalized_ids = []
+                for citation in citations:
+                    found_ids = cited_document_ids(str(citation))
+                    normalized_ids.extend(found_ids or [str(citation).strip().strip("[]")])
+                valid_ids = list(dict.fromkeys(
+                    document_id for document_id in normalized_ids
+                    if document_id in allowed_ids
+                    and classification_by_id.get(document_id) in {"direct", "partial"}
+                ))
+                # Factual statements without valid source IDs never reach the UI.
+                if not valid_ids:
+                    discarded_claim_count += 1
+                    discarded_reasons.append("claim has no citation matching classified article IDs")
+                    continue
+                if cited_document_ids(text) and not set(cited_document_ids(text)).issubset(allowed_ids):
+                    discarded_claim_count += 1
+                    discarded_reasons.append("claim text contains an unknown document ID")
+                    continue
+                # Derive evidence strength from Content Analysis; the generator
+                # cannot upgrade a PARTIAL source to DIRECT by mislabeling it.
+                level = (
+                    "partial"
+                    if any(classification_by_id[document_id] == "partial" for document_id in valid_ids)
+                    else "direct"
+                )
+                accepted_claims.append((text, level, valid_ids))
+
+            accepted_claims = _deduplicate_claims(accepted_claims)
+            model_claims_validated = bool(accepted_claims)
+            if not model_claims_validated:
+                answer, fallback_excerpts = _article_excerpt_fallback(documents, classification_by_id)
+                self.last_status = "fallback"
+                self.last_error = "No answer claims passed citation validation."
+                if not answer:
+                    answer = "Relevant articles passed the threshold, but neither the answer nor analysis produced citation-valid claims. Inspect the retrieved article evidence below."
+            else:
+                lines = [
+                    f"- {text} {' '.join(f'[{document_id}]' for document_id in ids)}"
+                    for text, _, ids in accepted_claims
+                ]
+                if any(level == "partial" for _, level, _ in accepted_claims):
+                    lines.extend([
+                        "",
+                        "**Evidence level: Partial.** These articles provide narrower context and do not establish "
+                        "a complete answer at the query's requested scope.",
+                    ])
+                answer = "\n".join(lines)
+
+            if model_claims_validated:
+                self.last_status = "completed"
+                self.last_error = ""
+            self.last_diagnostics = {
+                "input_document_ids": sorted(allowed_ids),
+                "analysis_chars": len(analysis or ""),
+                "evidence_chars": len(evidence),
+                "answer_chars": len(answer),
+                "cited_document_ids": cited_document_ids(answer),
+                "factual_statement_count": len(accepted_claims),
+                "discarded_claim_count": discarded_claim_count,
+                "response_keys": sorted(result.keys()),
+                "discard_reasons": discarded_reasons,
+                "fallback_excerpt_count": len(fallback_excerpts) if not model_claims_validated else 0,
+            }
+            return answer
+        except Exception as error:
+            self.last_status = "fallback"
+            self.last_error = safe_error_message(error)
+            self.last_diagnostics = {
+                "input_document_ids": sorted(allowed_ids),
+                "analysis_chars": len(analysis or ""),
+                "evidence_chars": len(evidence),
+                "answer_chars": 0,
+                "cited_document_ids": [],
+                "discarded_claim_count": 0,
+            }
+            fallback_answer, fallback_excerpts = _article_excerpt_fallback(documents, classification_by_id)
+            if fallback_answer:
+                self.last_diagnostics.update({
+                    "answer_chars": len(fallback_answer),
+                    "cited_document_ids": cited_document_ids(fallback_answer),
+                    "fallback_excerpt_count": len(fallback_excerpts),
+                })
+                return fallback_answer
+            return (
+                f"Ollama could not generate a cited answer ({self.last_error}). "
+                "The supplied articles passed the relevance threshold, but I cannot safely summarize them without the model."
+            )
