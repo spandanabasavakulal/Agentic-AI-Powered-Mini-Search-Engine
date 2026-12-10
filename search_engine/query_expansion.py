@@ -49,9 +49,15 @@ def concept_coverage(query, text, aliases=None):
             for term in preprocess_text(alias)
         }
         remaining_terms -= query_group_terms
-        group_matches.append(any(
-            re.search(r"(?<!\w)" + re.escape(alias.casefold()) + r"(?!\w)", text_lower)
-            for alias in group
-        ))
+        def alias_present(alias):
+            # Preserve uppercase acronym meaning: a person named "Ai" should
+            # not satisfy an AI query (nor a name ending in "ml" satisfy ML).
+            if alias.upper() in {"AI", "ML"}:
+                pattern = r"(?<!\w)" + re.escape(alias.upper()) + r"(?!\w)"
+                return re.search(pattern, clean_text) is not None
+            pattern = r"(?<!\w)" + re.escape(alias.casefold()) + r"(?!\w)"
+            return re.search(pattern, text_lower) is not None
+
+        group_matches.append(any(alias_present(alias) for alias in group))
     units = group_matches + [term in document_terms for term in remaining_terms]
     return sum(units) / len(units) if units else 0.0

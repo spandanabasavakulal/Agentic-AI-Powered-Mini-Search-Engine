@@ -1,0 +1,76 @@
+
+# ==============================
+# Python Virtual Environment
+# ==============================
+venv/
+.venv/
+env/
+
+# ==============================
+# Environment Variables / Secrets
+# ==============================
+.env
+.env.*
+!.env.example
+
+# ==============================
+# Python Cache
+# ==============================
+__pycache__/
+*.py[cod]
+*$py.class
+
+# ==============================
+# IDE Settings
+# ==============================
+.vscode/
+.idea/
+
+# ==============================
+# Jupyter Notebook
+# ==============================
+.ipynb_checkpoints/
+
+# ==============================
+# Logs and Temporary Files
+# ==============================
+*.log
+*.tmp
+temp/
+
+# ==============================
+# Generated Models and Indexes
+# ==============================
+data/cache/
+*.pkl
+*.pickle
+*.joblib
+*.faiss
+*.index
+
+# ==============================
+# Streamlit
+# ==============================
+.streamlit/secrets.toml
+
+# ==============================
+# OS Files
+# ==============================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ==============================
+# Build / Distribution
+# ==============================
+build/
+dist/
+*.egg-info/
+
+# ==============================
+# Test Cache
+# ==============================
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/

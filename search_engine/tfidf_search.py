@@ -76,15 +76,15 @@ class TFIDFSearch:
         query_vector = self.vectorizer.transform([query])
         similarities = cosine_similarity(query_vector, self.tfidf_matrix).flatten()
         scores = {
-            str(row["document_id"]): float(similarities[idx])
-            for idx, (_, row) in enumerate(self.documents.iterrows())
+            str(document_id): float(score)
+            for document_id, score in zip(self.documents["document_id"], similarities)
         }
         return scores, time.perf_counter() - start_time
 
 
 if __name__ == "__main__":
 
-    df = pd.read_csv("data/raw/ag_news_200.csv")
+    df = pd.read_csv("data/raw/ag_news_10000.csv")
 
     engine = TFIDFSearch()
 

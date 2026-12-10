@@ -11,12 +11,10 @@ class InvertedIndex:
         self.index = defaultdict(set)
 
     def build_index(self, documents):
-
-        for _, row in documents.iterrows():
-
-            doc_id = row["document_id"]
-            text = row["text"]
-
+        # Replace previous contents on rebuild; this also keeps repeated
+        # Streamlit/resource initialization from accumulating stale IDs.
+        self.index = defaultdict(set)
+        for doc_id, text in documents[["document_id", "text"]].itertuples(index=False, name=None):
             tokens = preprocess_text(text)
 
             for token in set(tokens):
@@ -46,7 +44,7 @@ class InvertedIndex:
 if __name__ == "__main__":
 
     # Load actual news dataset
-    df = pd.read_csv("data/raw/ag_news_200.csv")
+    df = pd.read_csv("data/raw/ag_news_10000.csv")
 
     # Create index
     search_engine = InvertedIndex()

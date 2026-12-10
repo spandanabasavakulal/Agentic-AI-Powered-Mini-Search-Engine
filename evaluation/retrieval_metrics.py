@@ -1,12 +1,19 @@
 
 import pandas as pd
+from pathlib import Path
 
 from search_engine.inverted_index import InvertedIndex
 from search_engine.keyword_search import KeywordSearch
 from search_engine.tfidf_search import TFIDFSearch
 from agents.ranking_agent import RankingAgent
 
-from evaluation.relevance_judgments import RELEVANCE_JUDGMENTS
+from evaluation.relevance_judgments import RELEVANCE_JUDGMENTS, COMPLETE_JUDGMENT_QUERIES
+from evaluation.judgment_validation import require_valid_relevance_judgments
+
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA_PATH = ROOT / "data" / "raw" / "ag_news_10000.csv"
+OUTPUT_PATH = ROOT / "evaluation" / "retrieval_quality.csv"
 
 
 def precision_at_k(retrieved, relevant, k=5):
@@ -34,7 +41,14 @@ def recall_at_k(retrieved, relevant, k=5):
 
 def main():
 
-    df = pd.read_csv("data/raw/ag_news_200.csv")
+    df = pd.read_csv(DATA_PATH)
+    require_valid_relevance_judgments(RELEVANCE_JUDGMENTS, df["document_id"])
+    complete_judgments = {
+        query: ids for query, ids in RELEVANCE_JUDGMENTS.items()
+        if query in COMPLETE_JUDGMENT_QUERIES
+    }
+    if not complete_judgments:
+        raise ValueError("No complete, content-verified judgment sets are available for evaluation")
 
     inverted_index = InvertedIndex()
     inverted_index.build_index(df)
@@ -47,7 +61,7 @@ def main():
 
     evaluation_results = []
 
-    for query, relevant_docs in RELEVANCE_JUDGMENTS.items():
+    for query, relevant_docs in complete_judgments.items():
 
         keyword_results, _ = keyword_engine.search(
             query, mode="OR"
@@ -94,7 +108,7 @@ def main():
     for column in metric_columns:
         print(f"{column}: {results_df[column].mean():.4f}")
 
-    results_df.to_csv("evaluation/retrieval_quality.csv", index=False)
+    results_df.to_csv(OUTPUT_PATH, index=False)
 
     print("\nSaved to evaluation/retrieval_quality.csv")
 

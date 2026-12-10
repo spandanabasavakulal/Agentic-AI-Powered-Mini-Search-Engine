@@ -12,7 +12,7 @@ from search_engine.tfidf_search import TFIDFSearch
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA_PATH = ROOT / "data" / "raw" / "ag_news_200.csv"
+DATA_PATH = ROOT / "data" / "raw" / "ag_news_10000.csv"
 DEFAULT_QUERIES = ["Artificial intelligence", "Machine learning", "Football", "Stock market", "Global economy"]
 
 

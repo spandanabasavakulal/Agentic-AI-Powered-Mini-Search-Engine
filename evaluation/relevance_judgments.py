@@ -1,47 +1,17 @@
+"""Content-verified judgments for the active 10K corpus.
 
-# Manually judged relevant documents for each test query.
-# These are provisional judgments based on inspected articles.
+Only the soccer query currently has a complete, confidently crosswalked set.
+Other entries below are confirmed article crosswalks but incomplete query pools;
+they are excluded from metrics. See the legacy file and crosswalk CSV for
+unresolved records and the unchanged original labels.
+"""
 
 RELEVANCE_JUDGMENTS = {
-    "technology business": [
-        "DOC_021",
-        "DOC_127",
-        "DOC_108",
-        "DOC_020",
-        "DOC_132"
-    ],
-
-    "stock market economy": [
-        "DOC_010",
-        "DOC_035",
-        "DOC_099",
-        "DOC_101"
-    ],
-
-    "computer software": [
-        "DOC_008",
-        "DOC_009",
-        "DOC_072",
-        "DOC_095",
-        "DOC_197"
-    ],
-
-    "government international news": [
-    "DOC_007",
-    "DOC_033",
-    "DOC_047",
-    "DOC_049",
-    "DOC_063",
-    "DOC_074",
-    "DOC_113",
-    "DOC_145",
-    "DOC_160",
-    "DOC_186",
-    "DOC_191"
-],
-
-    "soccer": [
-        "DOC_151",
-        "DOC_187"
-    ]
+    "stock market economy": ["DOC_09627"],
+    "computer software": ["DOC_08941"],
+    "government international news": ["DOC_08330", "DOC_09929", "DOC_01017", "DOC_01897"],
+    # These are confirmed duplicate/same-story coverage from the old corpus.
+    "soccer": ["DOC_01002", "DOC_06536"],
 }
+
+COMPLETE_JUDGMENT_QUERIES = {"soccer"}

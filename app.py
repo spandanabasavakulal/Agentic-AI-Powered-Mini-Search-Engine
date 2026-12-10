@@ -24,7 +24,7 @@ from workflow.graph import build_workflow
 
 
 ROOT = Path(__file__).resolve().parent
-DATA_PATH = ROOT / "data" / "raw" / "ag_news_200.csv"
+DATA_PATH = ROOT / "data" / "raw" / "ag_news_10000.csv"
 BENCHMARK_PATH = ROOT / "evaluation" / "search_comparison.csv"
 EVALUATION_PATH = ROOT / "evaluation" / "retrieval_quality.csv"
 PAGES = [
@@ -38,14 +38,22 @@ PAGES = [
 
 
 @st.cache_data
-def load_documents():
-    if not DATA_PATH.exists():
-        raise FileNotFoundError(f"Dataset not found: {DATA_PATH}")
-    data = pd.read_csv(DATA_PATH).fillna("")
+def _load_documents(dataset_path, modified_ns, file_size):
+    path = Path(dataset_path)
+    if not path.exists():
+        raise FileNotFoundError(f"Dataset not found: {path}")
+    data = pd.read_csv(path).fillna("")
     required = {"document_id", "text", "category"}
     if not required.issubset(data.columns):
         raise ValueError(f"Dataset must contain columns: {', '.join(sorted(required))}")
     return data
+
+
+def load_documents():
+    stat = DATA_PATH.stat()
+    # Cache the CSV by identity and modification time so Streamlit reruns do not
+    # reread 10,000 rows, but a replaced dataset invalidates the cached frame.
+    return _load_documents(str(DATA_PATH), stat.st_mtime_ns, stat.st_size)
 
 
 @st.cache_resource
@@ -187,7 +195,7 @@ elif page == "Dataset Analysis":
 elif page == "Search Analytics":
     render_search_analytics(BENCHMARK_PATH, st.session_state.get("search_history", []))
 elif page == "Retrieval Evaluation":
-    render_retrieval_evaluation(EVALUATION_PATH)
+    render_retrieval_evaluation(EVALUATION_PATH, documents)
 elif page == "Agent Monitoring":
     render_agent_monitoring(st.session_state.get("last_search"))
 elif page == "Dataset Explorer":

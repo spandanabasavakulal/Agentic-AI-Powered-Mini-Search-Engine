@@ -4,7 +4,8 @@ from pathlib import Path
 import pandas as pd
 
 from agents.ranking_agent import RankingAgent
-from evaluation.relevance_judgments import RELEVANCE_JUDGMENTS
+from evaluation.relevance_judgments import RELEVANCE_JUDGMENTS, COMPLETE_JUDGMENT_QUERIES
+from evaluation.judgment_validation import require_valid_relevance_judgments
 from evaluation.retrieval_metrics import precision_at_k, recall_at_k
 from search_engine.inverted_index import InvertedIndex
 from search_engine.keyword_search import KeywordSearch
@@ -12,13 +13,20 @@ from search_engine.tfidf_search import TFIDFSearch
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA_PATH = ROOT / "data" / "raw" / "ag_news_200.csv"
+DATA_PATH = ROOT / "data" / "raw" / "ag_news_10000.csv"
 OUTPUT_PATH = ROOT / "evaluation" / "threshold_sweep.csv"
 THRESHOLDS = (0.10, 0.12, 0.15, 0.20)
 
 
 def evaluate_thresholds(thresholds=THRESHOLDS, semantic_enabled=True):
     documents = pd.read_csv(DATA_PATH).fillna("")
+    require_valid_relevance_judgments(RELEVANCE_JUDGMENTS, documents["document_id"])
+    complete_judgments = {
+        query: ids for query, ids in RELEVANCE_JUDGMENTS.items()
+        if query in COMPLETE_JUDGMENT_QUERIES
+    }
+    if not complete_judgments:
+        raise ValueError("No complete, content-verified judgment sets are available for threshold evaluation")
     inverted_index = InvertedIndex()
     inverted_index.build_index(documents)
     keyword_engine = KeywordSearch(inverted_index)
@@ -27,7 +35,7 @@ def evaluate_thresholds(thresholds=THRESHOLDS, semantic_enabled=True):
     ranker = RankingAgent(tfidf)
     rows = []
 
-    for query, relevant_ids in RELEVANCE_JUDGMENTS.items():
+    for query, relevant_ids in complete_judgments.items():
         keyword_candidates, _ = keyword_engine.search(query, mode="OR")
         for threshold in thresholds:
             result = ranker.rank(

@@ -6,13 +6,8 @@ import os
 print("Loading AG News dataset...")
 
 dataset = load_dataset("fancyzhx/ag_news")
+df = pd.DataFrame(dataset["train"])
 
-# Randomly select 200 training records
-data = dataset["train"].shuffle(seed=42).select(range(200))
-
-df = pd.DataFrame(data)
-
-# Category mapping
 categories = {
     0: "World",
     1: "Sports",
@@ -20,31 +15,43 @@ categories = {
     3: "Sci/Tech"
 }
 
-df["category"] = df["label"].map(categories)
+# Select 2,500 records from each category
+balanced_data = []
 
-# Assign unique document IDs
-df["document_id"] = [
-    f"DOC_{i+1:03d}" for i in range(len(df))
+for label, category in categories.items():
+    category_df = df[df["label"] == label]
+
+    sampled = category_df.sample(
+        n=2500,
+        random_state=42
+    )
+
+    balanced_data.append(sampled)
+
+# Combine and shuffle all records
+final_df = pd.concat(balanced_data, ignore_index=True)
+final_df = final_df.sample(frac=1, random_state=42).reset_index(drop=True)
+
+# Add document IDs and category names
+final_df["category"] = final_df["label"].map(categories)
+final_df["document_id"] = [
+    f"DOC_{i+1:05d}" for i in range(len(final_df))
 ]
 
-# Organize columns
-df = df[
+final_df = final_df[
     ["document_id", "text", "category", "label"]
 ]
 
 # Save dataset
 os.makedirs("data/raw", exist_ok=True)
 
-df.to_csv(
-    "data/raw/ag_news_200.csv",
+final_df.to_csv(
+    "data/raw/ag_news_10000.csv",
     index=False
 )
 
 print("\nDataset downloaded successfully!")
-print("Dataset shape:", df.shape)
-
+print("Total documents:", len(final_df))
 print("\nCategory distribution:")
-print(df["category"].value_counts())
-
-print("\nSample records:")
-print(df.head(3))
+print(final_df["category"].value_counts())
+print("\nSaved to data/raw/ag_news_10000.csv")

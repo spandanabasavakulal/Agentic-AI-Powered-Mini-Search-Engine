@@ -1,16 +1,22 @@
 
 import pandas as pd
 from statistics import mean
+from pathlib import Path
 
 from search_engine.inverted_index import InvertedIndex
 from search_engine.keyword_search import KeywordSearch
 from search_engine.tfidf_search import TFIDFSearch
 
 
+ROOT = Path(__file__).resolve().parents[1]
+DATA_PATH = ROOT / "data" / "raw" / "ag_news_10000.csv"
+OUTPUT_PATH = ROOT / "evaluation" / "search_comparison.csv"
+
+
 def main():
 
     # Load dataset
-    df = pd.read_csv("data/raw/ag_news_200.csv")
+    df = pd.read_csv(DATA_PATH)
 
     # Build Keyword Search
     inverted_index = InvertedIndex()
@@ -87,10 +93,7 @@ def main():
     )
 
     # Save results
-    results_df.to_csv(
-        "evaluation/search_comparison.csv",
-        index=False
-    )
+    results_df.to_csv(OUTPUT_PATH, index=False)
 
     print("\nComparison saved to evaluation/search_comparison.csv")
 

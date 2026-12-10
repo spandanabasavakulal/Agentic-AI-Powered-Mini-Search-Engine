@@ -7,6 +7,26 @@ from agents.ollama_client import OllamaClient
 
 NO_RESULTS = "No sufficiently relevant articles found in the dataset."
 
+_ANSWER_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "claims": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "text": {"type": "string"},
+                    "citations": {"type": "array", "items": {"type": "string"}},
+                },
+                "required": ["text", "citations"],
+                "additionalProperties": False,
+            },
+        },
+    },
+    "required": ["claims"],
+    "additionalProperties": False,
+}
+
 
 def _article_excerpt_fallback(documents, classification_by_id):
     """Show source text verbatim if the answer model cannot return validated claims."""
@@ -99,13 +119,14 @@ class AnswerGenerationAgent:
         )
 
         try:
-            result = self.client.generate(prompt, json_mode=True, max_tokens=450)
+            result = self.client.generate(prompt, json_mode=True, json_schema=_ANSWER_SCHEMA, max_tokens=450)
             if not isinstance(result, dict):
                 raise ValueError("Answer model returned an invalid JSON structure")
 
             accepted_claims = []
             discarded_claim_count = 0
             discarded_reasons = []
+            claim_validation_diagnostics = []
             raw_claims = result.get("claims", result.get("supported_claims", []))
             if not isinstance(raw_claims, list):
                 raise ValueError("Answer model returned claims in an invalid format")
@@ -116,6 +137,16 @@ class AnswerGenerationAgent:
                 elif isinstance(claim, dict):
                     text = re.sub(r"\s+", " ", str(claim.get("text", claim.get("claim", "")))).strip()
                     citations = claim.get("citations", claim.get("citation", claim.get("sources", [])))
+                    # Some Ollama JSON responses place the source list under an
+                    # empty/whitespace key. Accept that format only when its
+                    # value contains explicit document IDs; the ordinary
+                    # allowed-ID and DIRECT/PARTIAL checks below still apply.
+                    if not citations:
+                        citations = [
+                            value for key, value in claim.items()
+                            if str(key).strip().casefold() not in {"text", "claim"}
+                            and cited_document_ids(str(value))
+                        ]
                 else:
                     discarded_claim_count += 1
                     discarded_reasons.append("claim is neither text nor object")
@@ -137,6 +168,14 @@ class AnswerGenerationAgent:
                     if document_id in allowed_ids
                     and classification_by_id.get(document_id) in {"direct", "partial"}
                 ))
+                claim_validation_diagnostics.append({
+                    "claim_type": "object" if isinstance(claim, dict) else "text",
+                    "claim_fields": sorted(str(key) for key in claim.keys()) if isinstance(claim, dict) else [],
+                    "citation_forms": [str(value)[:100] for value in citations],
+                    "normalized_ids": normalized_ids,
+                    "classified_levels": {doc_id: classification_by_id.get(doc_id) for doc_id in normalized_ids},
+                    "accepted_ids": valid_ids,
+                })
                 # Factual statements without valid source IDs never reach the UI.
                 if not valid_ids:
                     discarded_claim_count += 1
@@ -189,6 +228,7 @@ class AnswerGenerationAgent:
                 "discarded_claim_count": discarded_claim_count,
                 "response_keys": sorted(result.keys()),
                 "discard_reasons": discarded_reasons,
+                "claim_validation": claim_validation_diagnostics,
                 "fallback_excerpt_count": len(fallback_excerpts) if not model_claims_validated else 0,
             }
             return answer

@@ -5,6 +5,8 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
+from evaluation.judgment_validation import invalid_relevance_judgments
+from evaluation.relevance_judgments import RELEVANCE_JUDGMENTS, COMPLETE_JUDGMENT_QUERIES
 from search_engine.preprocessing import preprocess_text
 
 
@@ -147,16 +149,35 @@ def render_search_analytics(benchmark_path, search_history):
         st.caption("No searches have been run in this app session yet.")
 
 
-def render_retrieval_evaluation(evaluation_path):
+def render_retrieval_evaluation(evaluation_path, documents=None):
     _section_header("Retrieval Evaluation", "Precision@5 and Recall@5 computed from the existing relevance judgments.")
+    if documents is not None:
+        invalid = invalid_relevance_judgments(RELEVANCE_JUDGMENTS, documents["document_id"])
+        if invalid:
+            st.warning(
+                "The saved evaluation metrics were produced for a different dataset and are hidden until the "
+                "manual relevance judgments are reviewed for the active corpus."
+            )
+            st.caption("Judgments are preserved unchanged; no replacement labels were inferred.")
+            invalid_rows = [
+                {"Query": query, "Invalid judged IDs": ", ".join(ids)}
+                for query, ids in invalid.items()
+            ]
+            st.dataframe(pd.DataFrame(invalid_rows), width="stretch", hide_index=True)
+            return
     evaluation_path = Path(evaluation_path)
     if not evaluation_path.exists():
         st.info("No evaluation CSV exists yet. Run `python -m evaluation.retrieval_metrics` to calculate it.")
         return
     results = pd.read_csv(evaluation_path)
+    if "Query" in results.columns:
+        # Saved metrics for retired/partially crosswalked labels must not leak
+        # into this dashboard as if they were valid for the active corpus.
+        results = results[results["Query"].astype(str).isin(COMPLETE_JUDGMENT_QUERIES)]
     if results.empty:
-        st.info("The evaluation file has no result rows.")
+        st.info("No saved metrics exist for the currently complete, content-verified judgments. Run `python -m evaluation.retrieval_metrics` after the semantic index is ready.")
         return
+    st.caption(f"Showing {len(COMPLETE_JUDGMENT_QUERIES)} complete content-verified query judgment(s); other legacy mappings remain unresolved.")
 
     metric_pairs = [
         ("Keyword", "Keyword Precision@5", "Keyword Recall@5"),

@@ -66,7 +66,7 @@ if __name__ == "__main__":
     import pandas as pd
 
     # Load dataset
-    df = pd.read_csv("data/raw/ag_news_200.csv")
+    df = pd.read_csv("data/raw/ag_news_10000.csv")
 
     # Build inverted index
     inverted_index = InvertedIndex()
