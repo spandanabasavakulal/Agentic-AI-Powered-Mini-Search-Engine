@@ -74,3 +74,13 @@ dist/
 .mypy_cache/
 .coverage
 htmlcov/
+
+# Generated retrieval evaluation runs
+evaluation/benchmark/run_*/
+
+# Annotation backups
+*.backup-*
+
+# Generated evaluation charts
+evaluation/benchmark/**/*.html
+git check-ignore -v .\evaluation\benchmark\run_20261211\candidate_pool.csv

@@ -2,6 +2,7 @@ import unittest
 from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
+from evaluation.annotation_workflow import load_annotations
 
 
 APP_PATH = Path(__file__).resolve().parents[1] / "app.py"
@@ -12,6 +13,7 @@ PAGES = [
     "Retrieval Evaluation",
     "Agent Monitoring",
     "Dataset Explorer",
+    "Human Relevance Annotation",
 ]
 
 
@@ -20,7 +22,7 @@ class DashboardAppTests(unittest.TestCase):
     def setUpClass(cls):
         cls.app = AppTest.from_file(str(APP_PATH), default_timeout=90).run(timeout=90)
 
-    def test_all_six_sections_render_without_exceptions(self):
+    def test_all_dashboard_sections_render_without_exceptions(self):
         self.assertEqual(len(self.app.exception), 0)
         for page in PAGES:
             with self.subTest(page=page):
@@ -47,6 +49,22 @@ class DashboardAppTests(unittest.TestCase):
             self.assertIn(column, result.columns)
         self.assertEqual(len(result), 1)  # only the complete soccer pool is scored
         self.assertEqual(len(self.app.exception), 0)
+
+    def test_annotation_page_shows_query_picker_and_progress_without_error(self):
+        self.app.radio[0].set_value("Human Relevance Annotation").run(timeout=90)
+        self.assertEqual(len(self.app.exception), 0)
+        self.assertEqual(self.app.title[0].value, "Human Relevance Annotation")
+        annotation_path = APP_PATH.parent / "evaluation" / "benchmark" / "human_relevance_annotations.csv"
+        annotations = load_annotations(annotation_path)
+        completed = int(annotations["relevance_grade"].isin(["0", "1", "2"]).sum())
+        expected_progress = f"{completed}/{len(annotations)} articles graded"
+        self.assertTrue(any(expected_progress in item.proto.text for item in self.app.progress))
+        first_query_id = annotations.iloc[0]["query_id"]
+        first_query = annotations[annotations["query_id"] == first_query_id]
+        query_completed = int(first_query["relevance_grade"].isin(["0", "1", "2"]).sum())
+        expected_query_progress = f"**Progress for this query:** {query_completed}/{len(first_query)} candidates graded"
+        self.assertIn(expected_query_progress, [item.value for item in self.app.markdown])
+        self.assertTrue(any("Choose a benchmark query" in item.label for item in self.app.selectbox))
 
 
 if __name__ == "__main__":

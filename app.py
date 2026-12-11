@@ -17,6 +17,7 @@ from dashboard.sections import (
     render_retrieval_evaluation,
     render_search_analytics,
 )
+from dashboard.annotation import render_human_annotation
 from search_engine.inverted_index import InvertedIndex
 from search_engine.semantic_search import OllamaSemanticSearch
 from search_engine.tfidf_search import TFIDFSearch
@@ -27,6 +28,7 @@ ROOT = Path(__file__).resolve().parent
 DATA_PATH = ROOT / "data" / "raw" / "ag_news_10000.csv"
 BENCHMARK_PATH = ROOT / "evaluation" / "search_comparison.csv"
 EVALUATION_PATH = ROOT / "evaluation" / "retrieval_quality.csv"
+ANNOTATION_PATH = ROOT / "evaluation" / "benchmark" / "human_relevance_annotations.csv"
 PAGES = [
     "AI News Search",
     "Dataset Analysis",
@@ -34,6 +36,7 @@ PAGES = [
     "Retrieval Evaluation",
     "Agent Monitoring",
     "Dataset Explorer",
+    "Human Relevance Annotation",
 ]
 
 
@@ -208,6 +211,8 @@ elif page == "Agent Monitoring":
     render_agent_monitoring(st.session_state.get("last_search"))
 elif page == "Dataset Explorer":
     render_dataset_explorer(documents)
+elif page == "Human Relevance Annotation":
+    render_human_annotation(ANNOTATION_PATH)
 
 st.divider()
 st.caption(f"AG News sample · {len(documents)} documents · Categories: World, Sports, Business, Sci/Tech · Ollama: llama3.2:latest")

@@ -1,0 +1,21 @@
+query_id,category,query_type,query
+W01,World,simple_keyword,Iraq election
+W02,World,natural_language,How are governments responding to international conflicts?
+W03,World,conceptual,democratic transitions and political reform
+W04,World,multi_concept,economic sanctions and diplomatic negotiations
+W05,World,specific_entity,United Nations
+S01,Sports,simple_keyword,football World Cup
+S02,Sports,natural_language,How are football teams preparing for international tournaments?
+S03,Sports,conceptual,international women's soccer
+S04,Sports,multi_concept,football injuries and team performance
+S05,Sports,specific_entity,Landon Donovan
+B01,Business,simple_keyword,stock market
+B02,Business,natural_language,How are global stock markets responding to economic uncertainty?
+B03,Business,conceptual,mergers and corporate earnings
+B04,Business,multi_concept,oil prices and airline profits
+B05,Business,specific_entity,Microsoft
+T01,Sci/Tech,simple_keyword,artificial intelligence
+T02,Sci/Tech,natural_language,What are the latest developments in artificial intelligence and robotics?
+T03,Sci/Tech,conceptual,wireless networking and broadband technology
+T04,Sci/Tech,multi_concept,computer security and software vulnerabilities
+T05,Sci/Tech,specific_entity,Google
