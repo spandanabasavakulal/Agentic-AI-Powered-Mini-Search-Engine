@@ -25,6 +25,17 @@ Five specialized agents collaborate to process a user's query, retrieve relevant
 
 The application uses locally hosted language models and embedding models through the Ollama REST API, avoiding dependence on paid cloud inference APIs.
 
+## 🚀 Live Deployment
+
+**Try the application here:**
+
+[Agentic AI-Powered Mini Search Engine](https://agentic-ai-powered-mini-search-engine-fpshwyktg8erij83yzb78h.streamlit.app/)
+
+The project is deployed using **Streamlit Community Cloud**.
+
+### Access the Application
+Click the live deployment link above to explore the AI-powered mini search engine, interact with its five agents, and explore the dashboard.
+
 ## 2. Problem Statement
 
 Traditional keyword-based search engines primarily depend on matching words in a user's query with words present in documents.
