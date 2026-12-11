@@ -48,6 +48,17 @@ Deploy by connecting this repository in Streamlit Community Cloud, setting `app.
 
 Gemini free-tier availability, model access, per-minute request/token limits, and daily quotas vary by model, account, and region and can change. Check the current [Gemini API rate limits](https://ai.google.dev/gemini-api/docs/rate-limits) and [pricing and free-tier details](https://ai.google.dev/gemini-api/docs/pricing) before indexing the full corpus or deploying for multiple users. Rate limits and API errors are surfaced through the existing agent and semantic fallback diagnostics.
 
+## 🚀 Live Deployment
+
+**Try the application here:**
+
+[Agentic AI-Powered Mini Search Engine](https://agentic-ai-powered-mini-search-engine-fpshwyktg8erij83yzb78h.streamlit.app/)
+
+The project is deployed using **Streamlit Community Cloud**.
+
+### Access the Application
+Click the live deployment link above to explore the AI-powered mini search engine, interact with its five agents, and explore the dashboard.
+
 ## 2. Problem Statement
 
 Traditional keyword-based search engines primarily depend on matching words in a user's query with words present in documents.
