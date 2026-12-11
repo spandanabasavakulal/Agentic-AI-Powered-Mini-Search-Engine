@@ -44,6 +44,7 @@ class RankingAgent:
                 alias_scores[doc_id] = max(alias_scores.get(doc_id, 0.0), score)
 
         semantic_scores = self.semantic_search.score_documents(original_query, self.documents) if semantic_enabled else None
+        semantic_provider = getattr(self.semantic_search, "provider", "ollama").title()
         context = query_context(original_query)
         candidate_set = set(map(str, candidate_ids))
         records = []
@@ -96,10 +97,10 @@ class RankingAgent:
                 reason = f"Original-query TF-IDF cosine {original_lexical:.3f}; best synonym cosine {synonym_lexical:.3f} (discounted 20%); {coverage:.0%} concept coverage; explicit sport/scope/aspect gate passed ({gate['reason']})."
             elif raw_lexical <= 0:
                 method = "semantic"
-                reason = f"Ollama cosine {semantic_score:.3f}; semantic-only candidates require cosine >= 0.600; {coverage:.0%} literal query-term coverage; explicit sport/scope/aspect gate passed ({gate['reason']})."
+                reason = f"{semantic_provider} cosine {semantic_score:.3f}; semantic-only candidates require cosine >= 0.600; {coverage:.0%} literal query-term coverage; explicit sport/scope/aspect gate passed ({gate['reason']})."
             elif raw_lexical > 0:
                 method = "hybrid"
-                reason = f"95% raw lexical cosine {raw_lexical:.3f} + 5% Ollama cosine {semantic_score:.3f}; original query {original_lexical:.3f}, best synonym {synonym_lexical:.3f} (discounted 20%); {coverage:.0%} concept coverage; explicit sport/scope/aspect gate passed ({gate['reason']})."
+                reason = f"95% raw lexical cosine {raw_lexical:.3f} + 5% {semantic_provider} cosine {semantic_score:.3f}; original query {original_lexical:.3f}, best synonym {synonym_lexical:.3f} (discounted 20%); {coverage:.0%} concept coverage; explicit sport/scope/aspect gate passed ({gate['reason']})."
             records.append({
                 "document_id": doc_id,
                 "category": category,

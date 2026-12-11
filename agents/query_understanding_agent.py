@@ -60,7 +60,7 @@ class QueryUnderstandingAgent:
                 "used_fallback": False,
             }
         except Exception as error:
-            # Local search remains available when Ollama is stopped or returns invalid JSON.
+            # Retrieval remains available when the selected provider fails or returns invalid JSON.
             self.last_error = safe_error_message(error)
             words = list(dict.fromkeys(preprocess_text(user_query) + [word.lower() for word in aliases]))
             return {

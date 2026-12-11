@@ -8,19 +8,25 @@ import requests
 from sklearn.metrics.pairwise import cosine_similarity
 
 from agents.diagnostics import safe_error_message
+from agents.provider_config import get_gemini_api_key, get_provider
 
 
 class OllamaSemanticSearch:
-    def __init__(self, model="nomic-embed-text:latest", base_url="http://localhost:11434", timeout=120, batch_size=256, cache_dir=None):
-        self.model = model
-        self.embed_url = f"{base_url.rstrip('/')}/api/embed"
+    def __init__(self, model="nomic-embed-text:latest", base_url="http://localhost:11434", timeout=120, batch_size=256, cache_dir=None, provider=None):
+        self.provider = provider or get_provider()
+        self.model = (os.getenv("GEMINI_EMBEDDING_MODEL", "gemini-embedding-001") if self.provider == "gemini" else model)
+        self.embed_url = f"{base_url.rstrip('/')}/api/embed" if self.provider == "ollama" else None
         self.timeout = timeout
         self.batch_size = max(1, int(batch_size))
+        if self.provider == "gemini":
+            # Gemini embed_content currently accepts at most 100 items per call.
+            self.batch_size = min(self.batch_size, 100)
         self.cache_dir = Path(cache_dir) if cache_dir else Path(__file__).resolve().parents[1] / "data" / "cache"
         self.document_vectors = None
         self.document_ids = None
         self.query_vectors = {}
         self.error = None
+        self._gemini_client = None
 
     @staticmethod
     def enabled_by_default():
@@ -80,6 +86,31 @@ class OllamaSemanticSearch:
         return result
 
     def _embed_batch(self, batch):
+        if self.provider == "gemini":
+            api_key = get_gemini_api_key()
+            if not api_key:
+                raise ValueError("Gemini semantic retrieval requires GEMINI_API_KEY. Configure it in the environment or Streamlit Secrets.")
+            try:
+                from google import genai
+                from google.genai import types
+            except ImportError as error:
+                raise RuntimeError("Gemini embeddings require the google-genai dependency. Install requirements.txt.") from error
+            if self._gemini_client is None:
+                self._gemini_client = genai.Client(api_key=api_key, http_options={"timeout": int(self.timeout * 1000)})
+            task_type = "RETRIEVAL_QUERY" if batch and str(batch[0]).startswith("search_query:") else "RETRIEVAL_DOCUMENT"
+            response = self._gemini_client.models.embed_content(
+                model=self.model,
+                contents=batch,
+                config=types.EmbedContentConfig(task_type=task_type, output_dimensionality=768),
+            )
+            embeddings = getattr(response, "embeddings", None)
+            vectors = [getattr(item, "values", None) for item in embeddings or []]
+            if len(vectors) != len(batch) or any(vector is None for vector in vectors):
+                raise ValueError("Gemini returned an invalid embedding response.")
+            result = np.asarray(vectors, dtype=np.float32)
+            if result.ndim != 2 or not np.isfinite(result).all():
+                raise ValueError("Gemini returned invalid embedding dimensions or non-finite values.")
+            return result
         response = requests.post(
             self.embed_url,
             json={"model": self.model, "input": batch},
@@ -96,7 +127,10 @@ class OllamaSemanticSearch:
         vectors = response.json().get("embeddings")
         if not vectors or len(vectors) != len(batch):
             raise ValueError("Ollama returned an invalid embedding response")
-        return np.asarray(vectors, dtype=np.float32)
+        result = np.asarray(vectors, dtype=np.float32)
+        if result.ndim != 2 or not np.isfinite(result).all():
+            raise ValueError("Ollama returned invalid embedding dimensions or non-finite values")
+        return result
 
     def score_documents(self, query, documents):
         """Return real cosine similarities, or None when local embeddings fail."""
@@ -105,9 +139,10 @@ class OllamaSemanticSearch:
             ids = tuple(documents["document_id"].astype(str))
             cached_vectors = None
             if self.document_vectors is None or self.document_ids != ids:
-                texts = ["search_document: " + str(text) for text in documents["text"]]
+                prefix = "search_document: " if self.provider == "ollama" else ""
+                texts = [prefix + str(text) for text in documents["text"]]
                 fingerprint = hashlib.sha256()
-                fingerprint.update(self.model.encode("utf-8"))
+                fingerprint.update(f"{self.provider}:{self.model}".encode("utf-8"))
                 for doc_id, text in zip(ids, texts):
                     fingerprint.update(doc_id.encode("utf-8"))
                     fingerprint.update(b"\0")
@@ -119,7 +154,8 @@ class OllamaSemanticSearch:
                 self.document_vectors = cached_vectors if cached_vectors is not None else self._embed_document_corpus(texts, cache_path, digest, ids)
                 self.document_ids = ids
             if query not in self.query_vectors:
-                self.query_vectors[query] = self._embed(["search_query: " + query])[0]
+                query_text = "search_query: " + query if self.provider == "ollama" else query
+                self.query_vectors[query] = self._embed([query_text])[0]
             query_vector = self.query_vectors[query]
             if self.document_vectors.shape[1] != query_vector.shape[0]:
                 if cached_vectors is not None:
@@ -135,7 +171,7 @@ class OllamaSemanticSearch:
                     )
             scores = cosine_similarity(query_vector.reshape(1, -1), self.document_vectors).ravel()
             return {doc_id: float(score) for doc_id, score in zip(ids, scores)}
-        except (requests.RequestException, ValueError, KeyError) as error:
+        except Exception as error:
             self.error = safe_error_message(error)
             return None
 

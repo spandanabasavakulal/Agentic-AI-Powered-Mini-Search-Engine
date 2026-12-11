@@ -135,4 +135,6 @@ class ContentAnalysisAgent:
                 "analysis_chars": 0,
                 "cited_document_ids": [],
             }
-            return f"Article analysis could not be generated because Ollama is unavailable ({self.last_error}). Only articles that passed the relevance threshold were supplied."
+            provider = getattr(self.client, "provider", "ollama")
+            failure = "Ollama is unavailable" if provider == "ollama" else f"{provider.title()} is unavailable"
+            return f"Article analysis could not be generated because {failure} ({self.last_error}). Only articles that passed the relevance threshold were supplied."

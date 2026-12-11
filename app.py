@@ -10,6 +10,7 @@ from agents.content_analysis_agent import ContentAnalysisAgent
 from agents.document_retrieval_agent import DocumentRetrievalAgent
 from agents.query_understanding_agent import QueryUnderstandingAgent
 from agents.ranking_agent import RankingAgent
+from agents.provider_config import get_gemini_api_key, get_provider
 from dashboard.sections import (
     render_agent_monitoring,
     render_dataset_analysis,
@@ -80,7 +81,7 @@ def load_search_workflow():
 
 def render_search_page(documents, workflow, minimum_relevance, semantic_enabled):
     st.title("AI News Search")
-    st.caption("Search the AG News sample with keyword retrieval, TF-IDF, local Ollama embeddings, and five cooperating agents.")
+    st.caption(f"Search the AG News sample with keyword retrieval, TF-IDF, {get_provider().title()} embeddings, and five cooperating agents.")
     with st.form("search_form"):
         query = st.text_input("What news are you looking for?", placeholder="e.g., How are companies using artificial intelligence?")
         submitted = st.form_submit_button("Search news", type="primary", width="stretch")
@@ -143,7 +144,7 @@ def render_search_page(documents, workflow, minimum_relevance, semantic_enabled)
     if understanding.get("model_expansion") and understanding["model_expansion"].casefold() != understanding.get("expanded_query", "").casefold():
         st.caption("The model's free-form expansion is shown for transparency and was not used for retrieval.")
     if understanding.get("used_fallback"):
-        st.warning("Ollama query understanding used its local fallback.")
+        st.warning(f"{get_provider().title()} query understanding used its fallback.")
 
     st.subheader("Five-agent workflow status")
     st.markdown(" → ".join(result.get("status", [])))
@@ -167,7 +168,7 @@ def render_search_page(documents, workflow, minimum_relevance, semantic_enabled)
             st.write(article["text"])
             score_text = f"TF-IDF: {article['lexical_score']:.3f}"
             if article.get("semantic_score") is not None:
-                score_text += f" · Ollama: {article['semantic_score']:.3f}"
+                score_text += f" · {get_provider().title()} semantic: {article['semantic_score']:.3f}"
             st.caption(score_text)
             st.write(article["relevance_explanation"])
 
@@ -190,7 +191,11 @@ with st.sidebar:
     st.divider()
     st.subheader("Retrieval settings")
     minimum_relevance = st.slider("Minimum relevance score", 0.0, 0.5, 0.10, 0.01)
-    semantic_enabled = st.checkbox("Use local semantic retrieval", value=OllamaSemanticSearch.enabled_by_default())
+    provider = get_provider()
+    st.caption(f"LLM provider: **{provider.title()}**")
+    if provider == "gemini" and not get_gemini_api_key():
+        st.error("Gemini is selected, but GEMINI_API_KEY is missing. Add it to Streamlit Cloud Secrets or the local environment.")
+    semantic_enabled = st.checkbox("Use semantic retrieval", value=OllamaSemanticSearch.enabled_by_default())
     st.caption("Scores are cosine-based ranking values, not probabilities.")
 
 try:
@@ -223,4 +228,4 @@ elif page == "Human Relevance Annotation":
     render_human_annotation(ANNOTATION_PATH)
 
 st.divider()
-st.caption(f"AG News sample · {len(documents)} documents · Categories: World, Sports, Business, Sci/Tech · Ollama: llama3.2:latest")
+st.caption(f"AG News sample · {len(documents)} documents · Categories: World, Sports, Business, Sci/Tech · LLM provider: {get_provider().title()}")

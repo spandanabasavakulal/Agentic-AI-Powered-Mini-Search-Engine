@@ -23,7 +23,30 @@ The application operates on a balanced dataset containing 10,000 news records fr
 
 Five specialized agents collaborate to process a user's query, retrieve relevant articles, evaluate evidence, and generate source-grounded answers.
 
-The application uses locally hosted language models and embedding models through the Ollama REST API, avoiding dependence on paid cloud inference APIs.
+The application supports local Ollama inference and Google Gemini inference through one provider setting. Ollama remains the default for local development; Streamlit Community Cloud can use Gemini through Streamlit Secrets.
+
+## Dual LLM provider configuration
+
+Set `LLM_PROVIDER` to `ollama` (default) or `gemini`. Chat and semantic embedding requests use that same provider, so Gemini mode never calls a local Ollama endpoint. All five agents continue to use the existing shared chat-client interface.
+
+### Local Ollama
+
+Install and start Ollama, then pull `llama3.2:latest` and `nomic-embed-text:latest` as described below. The default configuration requires no API credentials. To be explicit, set `LLM_PROVIDER=ollama` in your environment.
+
+### Gemini locally or on Streamlit Community Cloud
+
+Install dependencies from `requirements.txt`, create a Gemini API key in Google AI Studio, and configure these Streamlit Cloud app secrets under **Settings → Secrets**:
+
+```toml
+GEMINI_API_KEY = "your-secret-key"
+LLM_PROVIDER = "gemini"
+```
+
+The same values may be set as environment variables for local Gemini development. Optional model overrides are `GEMINI_MODEL` (default `gemini-3.5-flash-lite`) and `GEMINI_EMBEDDING_MODEL` (default `gemini-embedding-001`). The embedding client requests 768 dimensions for both retrieval queries and documents. The first semantic search must embed the 10,000-document corpus; that work is batched and checkpointed, but it can consume substantial API quota and take time. Turn off semantic retrieval in the sidebar to use lexical retrieval only.
+
+Deploy by connecting this repository in Streamlit Community Cloud, setting `app.py` as the main file, and adding the secrets above. The selected provider is shown in the sidebar. Missing Gemini credentials are reported in the UI and agent calls use the existing safe fallback behavior.
+
+Gemini free-tier availability, model access, per-minute request/token limits, and daily quotas vary by model, account, and region and can change. Check the current [Gemini API rate limits](https://ai.google.dev/gemini-api/docs/rate-limits) and [pricing and free-tier details](https://ai.google.dev/gemini-api/docs/pricing) before indexing the full corpus or deploying for multiple users. Rate limits and API errors are surfaced through the existing agent and semantic fallback diagnostics.
 
 ## 2. Problem Statement
 

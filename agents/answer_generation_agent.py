@@ -280,7 +280,7 @@ class AnswerGenerationAgent:
                 })
                 return fallback_answer
             return (
-                f"Ollama could not generate a cited answer ({self.last_error}). "
+                f"{getattr(self.client, 'provider', 'Ollama').title()} could not generate a cited answer ({self.last_error}). "
                 "The supplied articles passed the relevance threshold, but I cannot safely summarize them without the model."
             )
 

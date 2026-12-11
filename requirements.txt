@@ -1,5 +1,6 @@
 datasets>=2.18
 langgraph>=0.2
+google-genai>=1.0
 nltk>=3.8
 numpy>=1.26
 pandas>=2.1
