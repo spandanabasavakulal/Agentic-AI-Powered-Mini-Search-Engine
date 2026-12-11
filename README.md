@@ -356,6 +356,8 @@ Generated cache files are excluded from Git. Cache persistence on a hosted platf
 
 **Gemini usage note:** The first semantic indexing run may submit embedding requests for the corpus. This can consume substantial API quota and take time. For an initial cloud smoke test, use lexical retrieval first if the application allows semantic retrieval to be disabled.
 
+Gemini embedding calls are batched (up to 100 texts per request) and paced at 90 requests per minute by default, below a 100 RPM quota. Override the pacing with `GEMINI_EMBEDDING_RPM` if your account has a different limit. Document vectors are stored in `data/cache/` with a provider/model/content fingerprint and reused across sessions and reruns when that runtime storage remains available. Transient 429 responses receive at most two exponential-backoff retries; `RESOURCE_EXHAUSTED` opens a process-level circuit breaker and semantic ranking falls back to TF-IDF until the app process restarts.
+
 ## 12. Streamlit Dashboard
 
 The application contains six main sections.
