@@ -1,181 +1,140 @@
 # Agentic AI-Powered Mini Search Engine
 
-### An Intelligent Multi-Agent News Retrieval, Ranking and Evidence-Grounded Answer Generation System
+### An Intelligent Multi-Agent News Retrieval, Ranking, and Evidence-Grounded Answer Generation System
 
 <p align="center">
-  <strong>AI-Powered Information Retrieval | Agentic AI | Natural Language Processing | Semantic Search</strong>
+  <strong>Information Retrieval · Agentic AI · Natural Language Processing · Semantic Search</strong>
 </p>
 
 ---
 
 ## 1. Project Overview
 
-The **Agentic AI-Powered Mini Search Engine** is an intelligent news retrieval and analysis application designed to retrieve relevant news articles, rank search results, analyze supporting evidence, and generate answers grounded in the retrieved documents.
+The **Agentic AI-Powered Mini Search Engine** is an intelligent news retrieval and analysis application. It retrieves relevant news articles, ranks search results, analyzes supporting evidence, and generates answers grounded in the retrieved documents.
 
-The system uses a combination of traditional Information Retrieval (IR) techniques and modern AI technologies. Instead of depending on keyword matching alone, it integrates an inverted index, TF-IDF, semantic embeddings, hybrid ranking, and a multi-agent architecture orchestrated using LangGraph.
+The system combines traditional Information Retrieval (IR) techniques with AI-based language and embedding models. Its retrieval pipeline includes an inverted index, TF-IDF, semantic embeddings, and hybrid ranking. A five-agent workflow, orchestrated using LangGraph, coordinates query understanding, retrieval, ranking, evidence analysis, and answer generation.
 
-The application operates on a balanced dataset containing 10,000 news records from the AG News dataset, covering four categories:
+The application uses a balanced sample of **10,000 records** from the AG News dataset, covering four categories:
 
 - World
 - Sports
 - Business
 - Sci/Tech
 
-Five specialized agents collaborate to process a user's query, retrieve relevant articles, evaluate evidence, and generate source-grounded answers.
+The application supports two inference providers:
 
-The application supports local Ollama inference and Google Gemini inference through one provider setting. Ollama remains the default for local development; Streamlit Community Cloud can use Gemini through Streamlit Secrets.
+- **Ollama** for local model inference.
+- **Google Gemini** for API-based inference, including Streamlit Community Cloud deployment.
 
-## Dual LLM provider configuration
+The selected provider is controlled by `LLM_PROVIDER`. The same application codebase supports both configurations.
 
-Set `LLM_PROVIDER` to `ollama` (default) or `gemini`. Chat and semantic embedding requests use that same provider, so Gemini mode never calls a local Ollama endpoint. All five agents continue to use the existing shared chat-client interface.
+## 2. Live Deployment
 
-### Local Ollama
+**Application:** [Agentic AI-Powered Mini Search Engine](https://agentic-ai-powered-mini-search-engine-fpshwyktg8erij83yzb78h.streamlit.app/)
 
-Install and start Ollama, then pull `llama3.2:latest` and `nomic-embed-text:latest` as described below. The default configuration requires no API credentials. To be explicit, set `LLM_PROVIDER=ollama` in your environment.
+The application is hosted on **Streamlit Community Cloud**. Cloud inference requires the Gemini provider and a valid API key configured in the app's Streamlit Secrets. A deployment URL being available does not by itself guarantee that every model-backed feature is currently operational; live inference depends on valid credentials, model availability, and API quotas.
 
-### Gemini locally or on Streamlit Community Cloud
+## 3. Problem Statement
 
-Install dependencies from `requirements.txt`, create a Gemini API key in Google AI Studio, and configure these Streamlit Cloud app secrets under **Settings → Secrets**:
+Traditional keyword-based search engines primarily depend on matching words in a user's query with words in documents. This can create several challenges:
 
-```toml
-GEMINI_API_KEY = "your-secret-key"
-LLM_PROVIDER = "gemini"
-```
+1. **Vocabulary mismatch:** Relevant articles may express an idea using different words from those in the query.
+2. **Limited semantic understanding:** Keyword matching alone may not capture the meaning or context of a query.
+3. **Ranking limitations:** Documents containing query terms are not necessarily the most relevant results.
+4. **Unsupported answers:** A language model may generate statements that are not supported by retrieved documents.
+5. **Limited evidence transparency:** Users may not be able to identify which source documents support an answer.
 
-The same values may be set as environment variables for local Gemini development. Optional model overrides are `GEMINI_MODEL` (default `gemini-3.5-flash-lite`) and `GEMINI_EMBEDDING_MODEL` (default `gemini-embedding-001`). The embedding client requests 768 dimensions for both retrieval queries and documents. The first semantic search must embed the 10,000-document corpus; that work is batched and checkpointed, but it can consume substantial API quota and take time. Turn off semantic retrieval in the sidebar to use lexical retrieval only.
+This project addresses these challenges by combining lexical retrieval, semantic retrieval, hybrid ranking, evidence classification, and citation validation in a coordinated multi-agent workflow.
 
-Deploy by connecting this repository in Streamlit Community Cloud, setting `app.py` as the main file, and adding the secrets above. The selected provider is shown in the sidebar. Missing Gemini credentials are reported in the UI and agent calls use the existing safe fallback behavior.
+## 4. Project Objectives
 
-Gemini free-tier availability, model access, per-minute request/token limits, and daily quotas vary by model, account, and region and can change. Check the current [Gemini API rate limits](https://ai.google.dev/gemini-api/docs/rate-limits) and [pricing and free-tier details](https://ai.google.dev/gemini-api/docs/pricing) before indexing the full corpus or deploying for multiple users. Rate limits and API errors are surfaced through the existing agent and semantic fallback diagnostics.
-
-## 🚀 Live Deployment
-
-**Try the application here:**
-
-[Agentic AI-Powered Mini Search Engine](https://agentic-ai-powered-mini-search-engine-fpshwyktg8erij83yzb78h.streamlit.app/)
-
-The project is deployed using **Streamlit Community Cloud**.
-
-### Access the Application
-Click the live deployment link above to explore the AI-powered mini search engine, interact with its five agents, and explore the dashboard.
-
-## 2. Problem Statement
-
-Traditional keyword-based search engines primarily depend on matching words in a user's query with words present in documents.
-
-This creates several challenges:
-
-1. **Vocabulary mismatch:** A relevant article may not contain the exact words used in the search query.
-2. **Limited semantic understanding:** Keyword matching does not fully capture the meaning or context of a query.
-3. **Ranking limitations:** Matching documents are not necessarily ranked according to their actual relevance.
-4. **Unsupported answers:** Language models can generate statements that are not sufficiently supported by retrieved documents.
-5. **Lack of evidence transparency:** Users may not know which articles support a generated answer.
-
-This project addresses these challenges by combining lexical retrieval, semantic retrieval, intelligent ranking, evidence classification, and citation validation within a coordinated multi-agent workflow.
-
-## 3. Project Objectives
-
-The primary objectives are:
-
-- Develop a news search engine using a 10,000-record AG News corpus.
-- Implement an inverted index for efficient keyword retrieval.
-- Implement TF-IDF-based document ranking.
-- Integrate semantic search using locally generated document embeddings.
-- Develop a hybrid retrieval and ranking mechanism.
-- Build five specialized AI agents using LangGraph.
+- Build a news search engine using a 10,000-record AG News corpus.
+- Implement an inverted index for keyword retrieval.
+- Implement TF-IDF-based document scoring.
+- Support semantic retrieval using dense document and query embeddings.
+- Combine lexical and semantic signals through hybrid ranking.
+- Build five specialized agents orchestrated with LangGraph.
 - Analyze retrieved articles and classify their evidence.
 - Generate answers grounded in retrieved article content.
 - Validate generated claims against cited source documents.
-- Develop an interactive Streamlit dashboard.
+- Provide an interactive Streamlit dashboard.
 - Evaluate retrieval quality and system performance using measurable metrics.
 
-## 4. Key Features
+## 5. Key Features
 
-### 4.1 Intelligent News Search
-Accepts natural-language queries and processes them through the five-agent workflow.
+### 5.1 Natural-Language News Search
+Accepts user queries and processes them through the multi-agent workflow.
 
-### 4.2 Multiple Retrieval Techniques
+### 5.2 Multiple Retrieval Methods
 Supports:
 - Inverted-index keyword retrieval
 - TF-IDF retrieval
 - Semantic retrieval
 - Hybrid ranking
 
-### 4.3 Multi-Agent Architecture
-Uses five specialized agents, each responsible for a different stage of the search and answer-generation process.
+### 5.3 Five-Agent Workflow
+Uses five specialized agents for query understanding, document retrieval, ranking, content analysis, and answer generation.
 
-### 4.4 Semantic Search
-Uses Nomic Embed Text through Ollama to generate 768-dimensional document embeddings.
-
-### 4.5 Evidence Classification
-Classifies retrieved articles into:
-- DIRECT
-- PARTIAL
-- IRRELEVANT
+### 5.4 Evidence Classification
+Retrieved articles can be classified as:
+- `DIRECT`
+- `PARTIAL`
+- `IRRELEVANT`
 - Unclassified
 
-### 4.6 Grounded Answer Generation
-Generated factual claims must match exact sentences from eligible cited articles. Invalid or unsupported model output falls back to source excerpts.
+### 5.5 Evidence-Grounded Answer Generation
+The answer-generation stage attaches citations to factual claims. The validation logic checks cited document identifiers and whether a claim matches a sentence in an eligible source article. Invalid or unsupported model output can fall back to source excerpts.
 
-### 4.7 Persistent Semantic Cache
-Stores document embeddings locally and validates the cache using a fingerprint containing model information and document content.
+### 5.6 Semantic Embedding Cache
+The application supports persistent embedding caching and cache validation using model and document information. Cache availability and persistence depend on the runtime environment; local cache files are not committed to Git.
 
-### 4.8 Interactive Dashboard
-Provides six sections for search, dataset exploration, analytics, evaluation, and agent monitoring.
+### 5.7 Interactive Dashboard
+The Streamlit application provides six main sections:
+1. AI News Search
+2. Dataset Analysis
+3. Search Analytics
+4. Retrieval Evaluation
+5. Agent Monitoring
+6. Dataset Explorer
 
-### 4.9 Human Relevance Annotation
-Provides an interactive interface for manually evaluating retrieved articles.
+### 5.8 Human Relevance Annotation
+The evaluation interface supports manual review of candidate articles, relevance grading, reviewer notes, and annotation progress tracking.
 
-- Review candidate articles query by query.
-- Assign relevance grades:
-  - 0 – Irrelevant
-  - 1 – Partially relevant
-  - 2 – Highly relevant
-- Add reviewer notes.
-- Save annotations persistently.
-- Track annotation progress across benchmark queries.
-
-## 5. Technology Stack
+## 6. Technology Stack
 
 | Technology | Purpose |
 |---|---|
 | Python | Core programming language |
 | Streamlit | Interactive web application |
 | LangGraph | Multi-agent workflow orchestration |
-| Ollama | Local model serving and REST API |
-| Llama 3.2 | Query understanding, content analysis and answer generation |
-| Nomic Embed Text | Semantic embedding generation |
+| Ollama | Local model serving |
+| Llama 3.2 | Local chat model |
+| Nomic Embed Text | Local semantic embedding model |
+| Google Gemini API | Cloud/API-based chat and embedding inference |
 | Pandas | Dataset loading and manipulation |
 | NumPy | Numerical computation |
 | Scikit-learn | TF-IDF and similarity calculations |
 | NLTK | Natural language processing utilities |
 | Plotly | Dashboard visualizations |
 
-### Why these technologies?
+### Provider configuration
 
-**Python:** Provides the primary implementation environment and access to the required AI/ML libraries.
+Set `LLM_PROVIDER` to select the inference provider:
 
-**Streamlit:** Enables development of an interactive application without requiring a separate frontend framework.
+| Environment | `LLM_PROVIDER` | Credentials |
+|---|---|---|
+| Local Ollama | `ollama` | No Gemini key required |
+| Gemini API / Streamlit Cloud | `gemini` | `GEMINI_API_KEY` required |
 
-**LangGraph:** Coordinates the five agents through a shared workflow state.
+The provider implementation routes model-backed chat and embedding requests through the selected provider. In Gemini mode, the application should not need to call a local Ollama endpoint.
 
-**Ollama:** Makes it possible to run language and embedding models locally.
+## 7. Dataset Description
 
-**Scikit-learn:** Provides the TF-IDF vectorization and similarity functionality used in retrieval.
+### AG News
 
-## 6. Dataset Description
+The application uses a balanced 10,000-record sample from the [AG News dataset on Hugging Face](https://huggingface.co/datasets/fancyzhx/ag_news).
 
-### AG News Dataset
-
-The project uses a balanced 10,000-record sample from the AG News dataset.
-
-Dataset source:
-
-https://huggingface.co/datasets/fancyzhx/ag_news
-
-### Dataset distribution
-
-| Category | Number of records |
+| Category | Records |
 |---|---:|
 | World | 2,500 |
 | Sports | 2,500 |
@@ -183,438 +142,325 @@ https://huggingface.co/datasets/fancyzhx/ag_news
 | Sci/Tech | 2,500 |
 | **Total** | **10,000** |
 
-### Dataset structure
-
 The application reads:
 
-`data/raw/ag_news_10000.csv`
+```text
+data/raw/ag_news_10000.csv
+```
 
-The CSV contains the following columns:
+The CSV contains:
 
 | Column | Description |
 |---|---|
-| document_id | Unique five-digit document identifier |
-| text | News article text |
-| category | News category |
-| label | Original numerical category label |
+| `document_id` | Unique document identifier |
+| `text` | News article text |
+| `category` | News category |
+| `label` | Original numerical category label |
 
-### Dataset characteristics
+The original 200-record dataset is also preserved in the repository but is not the dataset used by the application. The application reads the 10,000-record CSV directly.
 
-- Total records: 10,000
-- Unique document IDs: 10,000
-- Categories: 4
-- Records per category: 2,500
-- Balanced category distribution
+## 8. System Architecture
 
-The original 200-record dataset is also preserved in the repository but is not used by the application.
-
-The application reads the 10,000-record CSV directly without modifying the original dataset.
-
-## 7. System Architecture
-
-The system follows a sequential multi-agent architecture in which each agent performs a specialized task.
-
-### High-level architecture
+The system follows a sequential multi-agent architecture. LangGraph maintains shared workflow state between the agents.
 
 ```mermaid
 flowchart TD
     A[User Query] --> B[Streamlit Interface]
     B --> C[LangGraph Workflow]
-
     C --> D[1. Query Understanding Agent]
     D --> E[2. Document Retrieval Agent]
     E --> F[3. Ranking Agent]
     F --> G[4. Content Analysis Agent]
     G --> H[5. Answer Generation Agent]
-
     H --> I[Citation Validation]
-    I --> J[Final Grounded Answer]
+    I --> J[Final Answer with Sources]
     J --> B
 
     E --> K[Inverted Index]
     F --> L[TF-IDF Retrieval]
     F --> M[Semantic Retrieval]
 
-    M --> N[Ollama Nomic Embed Text]
-    D --> O[Ollama Llama 3.2]
-    G --> O
-    H --> O
+    N[Selected Inference Provider] --> D
+    N --> G
+    N --> H
+    N --> M
+    O[Ollama or Gemini] --- N
 ```
 
-### Workflow explanation
+### Workflow
 
-1. The user enters a natural-language search query.
-2. The Query Understanding Agent identifies the query intent and topic.
-3. The Document Retrieval Agent retrieves keyword-based candidate articles.
-4. The Ranking Agent calculates retrieval scores and ranks candidate documents.
-5. The Content Analysis Agent evaluates the retrieved evidence.
-6. The Answer Generation Agent generates a source-grounded response.
-7. Citation validation checks whether generated claims match eligible article sentences.
-8. The final answer and supporting sources are displayed in Streamlit.
+1. The user submits a natural-language query through Streamlit.
+2. The Query Understanding Agent identifies the query intent, topic, and relevant terms.
+3. The Document Retrieval Agent retrieves candidate articles using the inverted index.
+4. The Ranking Agent calculates relevance scores using available lexical and semantic signals.
+5. The Content Analysis Agent evaluates whether retrieved articles support the query.
+6. The Answer Generation Agent prepares an answer using the analyzed evidence.
+7. Citation validation checks the generated claims against eligible source articles.
+8. The application displays the answer, citations, ranked articles, and agent diagnostics.
 
-LangGraph maintains shared state between agents, including the query, retrieved document IDs, ranked documents, analysis results, generated answer, errors, and agent telemetry.
-
-## 8. Five-Agent Architecture
+## 9. Five-Agent Architecture
 
 ### Agent 1: Query Understanding Agent
 
-**Purpose:** Understand the user's search query before retrieval.
+**Purpose:** Interpret the user's query before retrieval.
 
 Responsibilities:
 - Process the natural-language query.
-- Identify the query intent and topic.
+- Identify query intent and topic.
 - Extract relevant keywords.
 - Identify controlled synonyms and aliases.
-- Prepare structured query information for subsequent agents.
-
-Technology: Ollama Llama 3.2.
-
-The system retains free-form expansion for transparency, while only controlled aliases are passed into retrieval.
+- Prepare structured query information for later stages.
 
 ### Agent 2: Document Retrieval Agent
 
-**Purpose:** Retrieve candidate news articles from the dataset.
+**Purpose:** Retrieve candidate news articles.
 
 Responsibilities:
-- Process the original query.
+- Process the original query and prepared terms.
 - Search the inverted index.
 - Identify matching document IDs.
 - Support OR and AND keyword matching.
-- Pass retrieved candidates to the Ranking Agent.
+- Pass candidate documents to the Ranking Agent.
 
-Retrieval is deterministic and does not require an LLM call.
-
-Technology: Python and inverted-index data structures.
+Keyword retrieval is deterministic and does not require an LLM call.
 
 ### Agent 3: Ranking Agent
 
-**Purpose:** Calculate relevance scores and rank retrieved articles.
+**Purpose:** Score and rank candidate articles.
 
 Responsibilities:
 - Calculate original-query TF-IDF scores.
 - Calculate controlled-synonym TF-IDF scores.
-- Incorporate semantic similarity scores when available.
-- Combine lexical and semantic signals.
-- Apply the configured minimum relevance threshold.
+- Incorporate semantic similarity when available.
+- Combine available relevance signals.
+- Apply the configured relevance threshold.
 - Remove duplicate document IDs.
-- Return ranked articles with their scores.
+- Return ranked articles and their scores.
 
-The displayed ranking score is a ranking value, not a probability.
-
-Technology:
-- Scikit-learn
-- TF-IDF
-- Cosine similarity
-- Ollama Nomic Embed Text
+A displayed ranking score is a ranking value; it should not be interpreted as a probability.
 
 ### Agent 4: Content Analysis Agent
 
-**Purpose:** Evaluate whether retrieved articles support the user's query.
+**Purpose:** Assess whether retrieved articles provide evidence relevant to the query.
 
 Responsibilities:
 - Examine ranked article content.
 - Identify relevant evidence.
-- Classify articles as DIRECT, PARTIAL, IRRELEVANT, or unclassified.
+- Classify articles as `DIRECT`, `PARTIAL`, `IRRELEVANT`, or unclassified.
 - Preserve source text for evidence inspection.
 - Pass eligible evidence to the Answer Generation Agent.
 
-The application presents source text copied verbatim from eligible articles rather than treating free-form model summaries as article evidence.
-
-Technology: Ollama Llama 3.2.
-
 ### Agent 5: Answer Generation Agent
 
-**Purpose:** Generate a final response supported by retrieved evidence.
+**Purpose:** Generate an answer supported by retrieved evidence.
 
 Responsibilities:
-- Process the user's query and analyzed evidence.
+- Process the query and analyzed evidence.
 - Generate structured answer claims.
 - Attach citations to claims.
-- Validate document identifiers.
-- Check whether each claim matches a sentence in its cited article.
+- Validate cited document identifiers.
+- Check whether claims match sentences in cited articles.
 - Reject invalid or unsupported claims.
-- Fall back to verbatim source excerpts when validation fails.
+- Use source excerpts as a fallback when validation fails.
 
-Each accepted factual claim must:
-1. Cite exactly one eligible document.
-2. Refer to a document classified DIRECT or PARTIAL.
-3. Match a verbatim sentence in that article.
+The validation rules require an accepted factual claim to cite an eligible document classified as `DIRECT` or `PARTIAL` and to match a sentence in that article.
 
-Technology: Ollama Llama 3.2 and citation-validation logic.
+## 10. Information Retrieval Methodology
 
-## 9. Information Retrieval Methodology
+The search engine combines lexical and semantic retrieval methods.
 
-The project combines lexical and semantic retrieval approaches.
+### 10.1 Inverted Index
 
-### 9.1 Inverted Index
-
-An inverted index maps normalized terms to the documents containing those terms.
+An inverted index maps normalized terms to the documents that contain them.
 
 Example:
 
 ```text
 Query: artificial intelligence
 
-artificial  -> DOC_00125, DOC_00421
-intelligence -> DOC_00125, DOC_00812
+artificial     -> DOC_00125, DOC_00421
+intelligence   -> DOC_00125, DOC_00812
 ```
 
-The search engine uses the index to identify candidate documents without scanning every article for every keyword.
+This structure identifies candidate documents without scanning every article for every query term.
 
 Supported matching modes:
-- OR matching: retrieves documents containing at least one query term.
-- AND matching: retrieves documents containing all query terms.
+- **OR:** Retrieves documents containing at least one query term.
+- **AND:** Retrieves documents containing all query terms.
 
-### 9.2 TF-IDF Retrieval
+### 10.2 TF-IDF Retrieval
 
-TF-IDF stands for Term Frequency–Inverse Document Frequency.
+TF-IDF stands for Term Frequency–Inverse Document Frequency. It estimates the importance of a term in a document relative to the document collection.
 
-It measures the importance of a term in a document relative to the entire document collection.
-
-Term Frequency measures how frequently a term occurs in a document.
-
-Inverse Document Frequency reduces the influence of terms that appear across many documents.
-
-The system uses cosine similarity to compare query and document vectors.
+The system compares query and document vectors using cosine similarity:
 
 \[
-\text{Cosine Similarity}(A,B)=
+\operatorname{cosine\ similarity}(A,B)=
 \frac{A\cdot B}{\|A\|\|B\|}
 \]
 
-Higher similarity indicates a closer match in the TF-IDF vector space.
+A higher cosine similarity indicates greater similarity between the vectors. It is not, by itself, a calibrated probability of relevance.
 
-### 9.3 Semantic Retrieval
+### 10.3 Semantic Retrieval
 
-Keyword-based retrieval can miss articles that express the same idea using different words.
+Semantic retrieval represents queries and documents as dense numerical vectors. It can retrieve articles whose wording differs from the wording of the query but whose meaning is related.
 
-Semantic retrieval addresses this vocabulary mismatch by representing documents and queries as dense numerical vectors.
+The local Ollama configuration uses:
 
-The project uses:
+```text
+nomic-embed-text:latest
+```
 
-`nomic-embed-text:latest`
+The documented Ollama embedding endpoint is:
 
-The Ollama embedding endpoint is:
+```text
+/api/embed
+```
 
-`/api/embed`
+The local embedding workflow uses:
+- `search_document:` for article text.
+- `search_query:` for search queries.
 
-The system uses the prefixes:
+The embedding dimension is configured as 768 in the current implementation. The Gemini provider uses its configured embedding model and requests 768 dimensions, as implemented by the provider client.
 
-- `search_document:` for article embeddings.
-- `search_query:` for query embeddings.
+### 10.4 Hybrid Retrieval
 
-Each embedding contains 768 dimensions.
-
-Cosine similarity is used to compare query and document embeddings.
-
-### 9.4 Hybrid Retrieval
-
-Hybrid retrieval combines lexical and semantic signals to rank documents.
-
-The implementation considers:
+Hybrid ranking combines available lexical and semantic signals, including:
 - Original-query lexical relevance.
 - Controlled-synonym TF-IDF relevance.
-- Semantic similarity.
+- Semantic similarity, when enabled and available.
 - Concept coverage.
 
-Original-query matching is the primary lexical signal, while controlled synonym scores are discounted.
+Original-query matching is treated as the primary lexical signal, while controlled synonym scores are discounted. The configured relevance threshold determines which candidates are retained.
 
-The configured relevance threshold determines which ranked candidates are retained.
+If semantic scoring is unavailable, the application can fall back to lexical ranking and report the relevant diagnostic.
 
-If semantic scoring is unavailable, the application reports the error and falls back to lexical ranking.
+## 11. Semantic Embedding Cache
 
-## 10. Semantic Embedding Cache
+Generating embeddings for the complete 10,000-article corpus can require significant time and API resources.
 
-Generating embeddings for all 10,000 articles is computationally expensive.
+The semantic indexing implementation supports:
+- Batch embedding generation.
+- Resumable checkpoints.
+- Cache fingerprint validation.
+- Detection of changes in model information and document content.
+- Reuse of previously generated embeddings when a valid cache is available.
 
-To avoid repeatedly generating the same embeddings, the project implements persistent local caching.
+The cache is stored under:
 
-### Cache functionality
+```text
+data/cache/
+```
 
-- Generates embeddings in batches of 256 documents.
-- Stores completed batches using resumable checkpoints.
-- Validates the cache fingerprint.
-- Detects changes in model information and document content.
-- Resumes interrupted embedding generation.
-- Loads previously generated embeddings for subsequent searches.
+Generated cache files are excluded from Git. Cache persistence on a hosted platform depends on that platform's filesystem and storage behavior; do not assume a local cache is automatically available in a cloud deployment.
 
-The semantic cache is stored under:
+**Gemini usage note:** The first semantic indexing run may submit embedding requests for the corpus. This can consume substantial API quota and take time. For an initial cloud smoke test, use lexical retrieval first if the application allows semantic retrieval to be disabled.
 
-`data/cache/`
-
-This directory is excluded from Git.
-
-### Cache validation
-
-The fingerprint incorporates:
-- Embedding model tag.
-- Document IDs.
-- Prefixed article text.
-
-This helps ensure that cached embeddings correspond to the active corpus and embedding model.
-
-## 11. Streamlit Dashboard
+## 12. Streamlit Dashboard
 
 The application contains six main sections.
 
-### 11.1 AI News Search
-
-Allows users to:
+### 12.1 AI News Search
 - Enter natural-language queries.
 - Execute the multi-agent workflow.
-- View ranked articles.
-- Inspect relevance scores.
-- View evidence classifications.
+- View ranked articles and relevance scores.
+- Inspect evidence classifications.
 - Read generated answers and citations.
 
-### 11.2 Dataset Analysis
+### 12.2 Dataset Analysis
+- View total document count.
+- Explore category distribution and proportions.
+- Inspect article-length statistics.
+- Explore word-frequency information.
 
-Displays:
-- Total document count.
-- Category distribution.
-- Category proportions.
-- Article-length statistics.
-- Word-frequency information.
+### 12.3 Search Analytics
+- View keyword and TF-IDF benchmark measurements.
+- Inspect current-session workflow timings.
 
-Statistics are computed from the loaded dataset.
+### 12.4 Retrieval Evaluation
+- View retrieval metrics where complete relevance judgments are available.
+- Review candidate documents.
+- Assign relevance grades.
+- Add reviewer notes.
+- Track annotation progress.
 
-### 11.3 Search Analytics
+Metrics include Precision@5, Recall@5, F1@5, and nDCG@5.
 
-Displays:
-- Keyword search benchmark measurements.
-- TF-IDF benchmark measurements.
-- Current-session workflow timings.
+### 12.5 Agent Monitoring
+- Inspect agent execution status.
+- View agent execution times.
+- Review workflow errors.
+- Inspect safe input/output diagnostics.
 
-### 11.4 Retrieval Evaluation
-
-Displays validated retrieval metrics for complete relevance-judgment pools.
-
-Metrics include:
-- Precision@5
-- Recall@5
-- F1@5
-- nDCG@5
-
-The dashboard distinguishes complete evaluation pools from incomplete relevance judgments.
-
-The retrieval evaluation section also supports human relevance annotation.
-
-Users can review candidate documents, assign relevance grades,
-add notes, and monitor annotation progress across queries.
-
-### 11.5 Agent Monitoring
-
-Displays:
-- Agent execution status.
-- Agent execution times.
-- Workflow errors.
-- Safe input and output diagnostics.
-
-This helps inspect how the five agents cooperate during a search.
-
-### 11.6 Dataset Explorer
-
-Allows users to:
+### 12.6 Dataset Explorer
 - Browse the news dataset.
 - Search article content.
-- Filter articles by category.
-- Inspect individual articles.
-- Examine document IDs and article text.
+- Filter by category.
+- Inspect individual articles, document IDs, and text.
 
-## 12. Project Directory Structure
+## 13. Project Directory Structure
+
+The following is a high-level view of the main project modules. Some supporting files may differ as the project evolves.
 
 ```text
 Agentic AI-Powered Mini Search Engine/
-│
 ├── agents/
 │   ├── query_understanding_agent.py
 │   ├── document_retrieval_agent.py
 │   ├── ranking_agent.py
 │   ├── content_analysis_agent.py
 │   ├── answer_generation_agent.py
-│   └── ollama_client.py
-│
+│   ├── ollama_client.py
+│   └── provider_config.py
 ├── dashboard/
 │   ├── sections.py
 │   └── annotation.py
-│
 ├── data/
 │   ├── raw/
 │   │   ├── ag_news_200.csv
 │   │   └── ag_news_10000.csv
-│   │
 │   └── cache/
-│       └── Generated semantic cache files
-│
 ├── evaluation/
 │   ├── benchmark/
-│   │   ├── ANNOTATION_GUIDE.md
-│   │   ├── query_benchmark.csv
-│   │   └── human_relevance_annotations.csv
-│   │
 │   ├── annotation_workflow.py
 │   ├── benchmark_metrics.py
-│   ├── build_retrieval_benchmark.py
-│   ├── evaluate_retrieval_benchmark.py
-│   ├── relevance_judgments.py
-│   ├── relevance_judgments_legacy.py
-│   ├── relevance_judgment_crosswalk.csv
-│   ├── judgment_validation.py
 │   ├── retrieval_metrics.py
-│   ├── threshold_sweep.py
-│   ├── compare_search.py
-│   └── inspect_retrieval.py
-│
+│   └── other evaluation modules
 ├── search_engine/
-│   ├── semantic_search.py
-│   └── Search and ranking modules
-│
+│   └── semantic_search.py
 ├── workflow/
 │   └── LangGraph workflow modules
-│
 ├── tests/
-│   ├── test_dashboard.py
-│   ├── test_annotation_workflow.py
-│   ├── test_retrieval_evaluation.py
-│   └── Other test modules
-│
+│   └── automated test modules
 ├── app.py
-├── download_dataset.py
 ├── requirements.txt
 ├── .gitignore
-├── PROJECT_AUDIT.md
-├── FINAL_TEST_REPORT.md
-├── RETRIEVAL_EVALUATION_REPORT.md
 └── README.md
 ```
 
-**Note:** This directory structure highlights the main project files and modules. Generated semantic cache files and temporary benchmark run outputs are excluded from version control.
-
-
-## 13. Installation and Setup
+## 14. Installation and Setup
 
 ### Prerequisites
 
-Install the following:
-
-- Python 3.14 or a compatible Python version.
+- A Python version compatible with the packages in `requirements.txt`.
 - Git.
-- Ollama.
+- Ollama, if using local inference.
+- A Gemini API key, if using Gemini inference.
 - Visual Studio Code (recommended).
 
 ### Step 1: Clone the repository
 
 ```powershell
-git clone <YOUR_GITHUB_REPOSITORY_URL>
+git clone https://github.com/spandanabasavakulal/Agentic-AI-Powered-Mini-Search-Engine.git
 cd "Agentic AI-Powered Mini Search Engine"
 ```
 
-Replace the placeholder with your actual GitHub repository URL.
+If the repository's cloned directory has a different name, change into that directory instead.
 
 ### Step 2: Create a virtual environment
 
 ```powershell
-py -3.14 -m venv .venv
+python -m venv .venv
 ```
 
 ### Step 3: Activate the environment
@@ -630,32 +476,58 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### Step 5: Install Ollama models
+### Step 5: Choose an inference provider
 
-Download the required models:
+#### Option A: Local Ollama
+
+Install Ollama, then download the required models:
 
 ```powershell
 ollama pull llama3.2:latest
 ollama pull nomic-embed-text:latest
 ```
 
-Verify the models:
+Set the provider for the current PowerShell session:
 
 ```powershell
-ollama list
+$env:LLM_PROVIDER = "ollama"
 ```
 
-### Step 6: Verify Ollama
-
-Check the local API:
+Verify that Ollama is available:
 
 ```powershell
 Invoke-RestMethod -Uri "http://localhost:11434/api/tags"
 ```
 
-Keep Ollama running while using model-backed functionality.
+Keep Ollama running while using model-backed functionality locally.
 
-### Step 7: Run the application
+#### Option B: Google Gemini
+
+Create an API key in [Google AI Studio](https://aistudio.google.com/).
+
+For local PowerShell development, set the variables in the current session:
+
+```powershell
+$env:LLM_PROVIDER = "gemini"
+$env:GEMINI_API_KEY = "your-secret-key"
+```
+
+Do not commit API keys to Git or place them in source files.
+
+For Streamlit Community Cloud, open the app's **Settings → Secrets** and add:
+
+```toml
+LLM_PROVIDER = "gemini"
+GEMINI_API_KEY = "your-secret-key"
+```
+
+Use the actual key only in the secret manager. Never publish it in the repository, README, screenshots, or chat messages.
+
+The implementation supports optional model overrides through `GEMINI_MODEL` and `GEMINI_EMBEDDING_MODEL`. Check `agents/provider_config.py` for the exact defaults in the version you deploy.
+
+Gemini model access, free-tier availability, quotas, and rate limits depend on the account, model, and region and can change. Consult the official [Gemini API rate limits](https://ai.google.dev/gemini-api/docs/rate-limits) and [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing) documentation.
+
+### Step 6: Run the application
 
 From the project root:
 
@@ -663,95 +535,43 @@ From the project root:
 streamlit run app.py
 ```
 
-Streamlit will display a local URL in the terminal. Open that URL in your browser.
+Open the local URL printed by Streamlit in your browser.
 
-## 14. Testing and Validation
+## 15. Testing and Validation
 
-| Automated tests | 58 passed |
-| Human relevance annotation workflow | Implemented |
-| Retrieval benchmark | 20 queries prepared |
-| Annotation progress | 1 of 20 queries fully judged |
-
-### Run automated tests
+Run the automated test suite from the project root:
 
 ```powershell
-python -B -m unittest discover -v
+python -m pytest -q
 ```
 
-### Run retrieval benchmarks
+**Latest test result reported for this project:** 72 tests passed, with 18 subtests passed.
+
+The provider-support tests use mocked Gemini calls. Passing the automated suite verifies the tested code paths; it does not prove that a live Gemini API request, cloud deployment, or full-corpus embedding run will succeed. Those require separate runtime checks with valid credentials and available quota.
+
+Other evaluation commands documented in the project include:
 
 ```powershell
 python -m evaluation.compare_search
-```
-
-### Run retrieval metrics
-
-```powershell
 python -m evaluation.retrieval_metrics
-```
-
-### Run threshold evaluation
-
-```powershell
 python -m evaluation.threshold_sweep
-```
-
-### Generate retrieval examples
-
-```powershell
 python -m evaluation.inspect_retrieval --threshold 0.12
 ```
 
-### Final validation results
+Run a command only if the corresponding module exists in your checked-out repository.
 
-The reported final validation included:
+## 16. Experimental Results
 
-| Validation | Result |
-|---|---|
-| Automated tests | 23 passed |
-| Python syntax checks | 30 files passed |
-| Dependency consistency (`pip check`) | No broken requirements |
-| Streamlit dashboard | Six sections rendered without exceptions |
-| Dataset Explorer | 10,000 records displayed |
-| Sports category filter | 2,500 records |
-| Live Streamlit search | Completed |
-| Live LangGraph execution | All five agents completed |
-| Workflow errors | None in the reported live run |
-| Semantic embedding count | 10,000 |
-| Embedding dimensions | 768 |
-| Semantic cache | Validated |
+### 16.1 Retrieval Quality Evaluation
 
-These are results from the reported validation environment, not a guarantee that every different machine will produce identical timings.
+The expanded benchmark was prepared with 20 queries across the four news categories. It contains 506 unique query-document candidate records generated using keyword, TF-IDF, semantic, and hybrid retrieval.
 
-## 15. Experimental Results
+Human relevance grades are:
+- `0` — Irrelevant
+- `1` — Partially relevant
+- `2` — Highly relevant
 
-### 15.1 Retrieval Quality Evaluation
-
-The retrieval system was evaluated using content-verified human relevance judgments.
-
-An expanded benchmark was prepared with 20 queries across four news categories:
-
-- World
-- Sports
-- Business
-- Sci/Tech
-
-The benchmark contains 506 unique query-document candidate records generated using four retrieval methods:
-
-- Keyword retrieval
-- TF-IDF retrieval
-- Semantic retrieval
-- Hybrid retrieval
-
-Human relevance grades are assigned using the following scale:
-
-| Grade | Description |
-|---|---|
-| 0 | Irrelevant |
-| 1 | Partially relevant |
-| 2 | Highly relevant |
-
-Currently, only one query has a complete human-verified relevance-judgment pool. Therefore, the following results represent the earlier complete soccer evaluation pool, not the expanded benchmark as a whole.
+At the time of the documented evaluation, only one query had a complete human-verified relevance-judgment pool. The following results therefore describe that earlier complete soccer evaluation pool only; they are not an aggregate comparison across the 20-query benchmark.
 
 | Retrieval method | Precision@5 | Recall@5 | F1@5 | nDCG@5 |
 |---|---:|---:|---:|---:|
@@ -760,22 +580,20 @@ Currently, only one query has a complete human-verified relevance-judgment pool.
 | Semantic-only | 0.0000 | 0.0000 | 0.0000 | 0.0000 |
 | Hybrid | 0.0000 | 0.0000 | 0.0000 | 0.0000 |
 
-**Interpretation:** These results describe only the complete soccer evaluation pool. They must not be interpreted as a general comparison of retrieval quality across all queries.
+These values must not be interpreted as a general ranking of retrieval methods. The remaining benchmark queries require complete human relevance judgments before aggregate comparisons can be reported.
 
-The remaining benchmark queries require human relevance judgments before aggregate retrieval metrics can be reported.
+### 16.2 Search Performance
 
-### 15.2 Search Performance
-
-Measured average latency:
+Previously measured average latency over five benchmark queries:
 
 | Retrieval method | Average latency |
 |---|---:|
 | Keyword search | 1.24 ms |
 | TF-IDF search | 12.83 ms |
 
-These measurements were obtained over five benchmark queries.
+### 16.3 Semantic Search Performance
 
-### 15.3 Semantic Search Performance
+Previously measured on the validation machine:
 
 | Measurement | Result |
 |---|---:|
@@ -785,15 +603,15 @@ These measurements were obtained over five benchmark queries.
 | Repeated query embedding in the same process | Approximately 0.10 seconds |
 | Warm hybrid ranking query | 2.64 seconds |
 
-### 15.4 Complete Workflow Performance
+These measurements depend on the hardware, provider, network, cache state, and model configuration. They should not be treated as expected cloud performance.
 
-The measured complete five-agent workflow execution time was:
+### 16.4 Complete Workflow Performance
 
-**120.43 seconds**
+The previously measured complete five-agent workflow took **120.43 seconds** in the local validation environment, including local LLM inference and multi-agent processing.
 
-This includes local LLM inference and multi-agent processing.
+### 16.5 Memory Usage
 
-### 15.5 Memory Usage
+Previously measured on the validation machine:
 
 | Component | Memory usage |
 |---|---:|
@@ -802,13 +620,11 @@ This includes local LLM inference and multi-agent processing.
 | Sparse TF-IDF matrix | 2.48 MiB |
 | Python process peak working set | 398 MiB |
 
-The peak working set was measured with the relevant structures loaded.
+These are environment-specific measurements.
 
-### 15.6 Human Relevance Annotation Progress
+### 16.6 Human Relevance Annotation Progress
 
-The project includes an interactive human relevance annotation interface.
-
-Current benchmark status:
+The recorded annotation status at the time of the evaluation was:
 
 | Measurement | Result |
 |---|---:|
@@ -818,67 +634,51 @@ Current benchmark status:
 | Remaining queries | 19 |
 | Completed relevance judgments | 21 |
 
-The annotation interface supports:
+Update these figures when additional human judgments are completed.
 
-- Reviewing candidate articles query by query.
-- Assigning relevance grades from 0 to 2.
-- Adding reviewer notes.
-- Saving annotations persistently.
-- Tracking annotation progress.
+## 17. Relevance Judgment Validation
 
-**Evaluation limitation:** The expanded benchmark is prepared, but human annotation is incomplete. Aggregate retrieval performance comparisons should only be reported after the required relevance judgments are completed.
+The evaluation process preserves the original relevance judgments and records uncertain mappings separately.
 
-## 16. Relevance Judgment Validation
+The documented review found:
+- Eight defensible mappings to five-digit document IDs.
+- Nineteen unresolved judgments.
+- Candidate matches and text-similarity values retained in a crosswalk for review.
+- Uncertain matches excluded from evaluation metrics.
 
-The original 27 relevance judgments were preserved in:
+The crosswalk is discovery evidence, not verified ground truth. Only complete relevance pools are included in the reported retrieval metrics.
 
-`evaluation/relevance_judgments_legacy.py`
+## 18. Limitations
 
-During content review:
-- Eight defensible mappings to five-digit document IDs were identified.
-- Nineteen judgments remain unresolved.
-- Candidate matches and text-similarity values were retained in the crosswalk for review.
-- Uncertain matches were excluded from evaluation metrics.
+1. **Limited relevance ground truth:** The documented evaluation has only one complete query-level relevance pool.
+2. **Retrieval generalization:** The current evaluation is insufficient to establish which retrieval method performs best across all query types.
+3. **Evidence classification:** Model-generated classifications may contain errors and require broader human validation.
+4. **Workflow latency:** The measured local five-agent workflow took approximately 120 seconds.
+5. **Cold semantic indexing:** The local validation run required approximately 19.8 minutes to generate embeddings for 10,000 documents.
+6. **Fixed dataset:** The application uses a fixed AG News sample rather than crawling live news websites.
+7. **API constraints:** Gemini usage is subject to model availability, rate limits, quotas, and network connectivity.
+8. **Hosted cache persistence:** Generated local cache files may not persist across hosted application restarts unless persistent storage is configured.
 
-The crosswalk is discovery evidence, not verified ground truth.
+These limitations are documented to distinguish measured behavior from assumptions and future work.
 
-Only complete relevance pools are included in the reported retrieval metrics. Partial query pools are intentionally excluded to avoid misleading evaluation results.
-
-## 17. Limitations
-
-The project has several known limitations.
-
-1. **Limited relevance ground truth:** Only one query currently has a complete content-verified relevance pool.
-2. **Retrieval quality generalization:** The current evaluation is insufficient to make broad claims about which retrieval method is best.
-3. **LLM classification:** Content Analysis classifications may still contain errors and require broader human validation.
-4. **Workflow latency:** A complete live five-agent workflow takes approximately 120 seconds in the tested environment.
-5. **Cold semantic indexing:** Initial generation of embeddings for 10,000 documents takes approximately 19.8 minutes on the validation machine.
-6. **Fixed dataset:** The project uses a fixed AG News sample rather than crawling live news websites.
-7. **Dependency reproducibility:** Requirements specify minimum versions rather than a fully locked dependency set.
-
-These limitations are documented intentionally to maintain transparency in the project's experimental results.
-
-## 18. Future Enhancements
-
-Potential future improvements include:
+## 19. Future Enhancements
 
 - Complete and independently validate the remaining relevance judgments.
-- Expand retrieval evaluation to multiple query types.
-- Optimize LLM inference and overall workflow latency.
+- Expand retrieval evaluation to more query types.
+- Optimize model inference and workflow latency.
 - Improve semantic indexing and query embedding performance.
-- Explore a dedicated local vector database or vector index.
+- Explore a dedicated vector database or vector index.
 - Add load and concurrency testing.
 - Introduce a reproducible dependency lock file.
 - Add continuous integration testing.
 - Expand the dataset beyond the current AG News sample.
 - Evaluate evidence-classification accuracy using human-reviewed labels.
 
-These are future enhancements, not claims about currently implemented functionality.
+These are proposed enhancements, not claims about currently implemented functionality.
 
-## 19. Applications
+## 20. Applications
 
-The concepts and architecture developed in this project can be applied to:
-
+The techniques demonstrated in this project may be applied to:
 - News article retrieval.
 - Research document search.
 - Knowledge-base search.
@@ -886,52 +686,43 @@ The concepts and architecture developed in this project can be applied to:
 - Evidence-grounded question answering.
 - AI-powered information retrieval applications.
 
-The current implementation is specifically designed and evaluated on the AG News dataset.
+The current implementation is specifically designed and evaluated using the AG News dataset.
 
-## 20. Learning Outcomes
+## 21. Learning Outcomes
 
 This project demonstrates practical implementation of:
-
 - Information Retrieval systems.
 - Inverted-index construction.
 - TF-IDF vectorization.
 - Cosine similarity.
 - Semantic embeddings.
-- Hybrid retrieval.
+- Hybrid retrieval and ranking.
 - Multi-agent AI architecture.
 - LangGraph orchestration.
-- Local LLM integration.
+- Local and API-based LLM integration.
 - Evidence classification.
 - Citation validation.
 - Streamlit application development.
 - Retrieval evaluation and performance measurement.
 
-## 21. Conclusion
+## 22. Conclusion
 
-The Agentic AI-Powered Mini Search Engine demonstrates how traditional Information Retrieval techniques can be combined with locally hosted language models and multi-agent orchestration.
+The **Agentic AI-Powered Mini Search Engine** demonstrates how traditional Information Retrieval techniques can be combined with semantic search, language models, and multi-agent orchestration.
 
-By integrating keyword search, TF-IDF, semantic embeddings, hybrid ranking, content analysis, and citation validation, the system provides an experimental platform for intelligent news retrieval and evidence-grounded question answering.
+By integrating keyword retrieval, TF-IDF, semantic embeddings, hybrid ranking, evidence analysis, and citation validation, the system provides an experimental platform for intelligent news retrieval and evidence-grounded question answering.
 
-The project also emphasizes evaluation transparency. Retrieval-quality claims are limited to the available content-verified ground truth, and known performance and validation limitations are documented.
+The project emphasizes evaluation transparency: retrieval-quality claims are limited to the available content-verified ground truth, and known performance and deployment limitations are documented.
 
-The implementation provides a foundation for further research into agentic information retrieval, semantic search, and reliable AI-generated answers.
+## 23. Project Information
 
----
-
-## 22. Author and Project Information
-
-**Project:** Agentic AI-Powered Mini Search Engine
-
-**Domain:** Artificial Intelligence and Machine Learning
-
-**Core Areas:** Information Retrieval, NLP, Semantic Search, Agentic AI
-
-**Implementation:** Python, Streamlit, LangGraph and Ollama
-
-**Dataset:** AG News
-
-**Repository:** Add your GitHub repository URL here.
+- **Project:** Agentic AI-Powered Mini Search Engine
+- **Domain:** Artificial Intelligence and Machine Learning
+- **Core areas:** Information Retrieval, NLP, Semantic Search, Agentic AI
+- **Implementation:** Python, Streamlit, LangGraph, Ollama, and Google Gemini API
+- **Dataset:** AG News
+- **GitHub repository:** [Agentic AI-Powered Mini Search Engine](https://github.com/spandanabasavakulal/Agentic-AI-Powered-Mini-Search-Engine)
+- **Live application:** [Streamlit Community Cloud](https://agentic-ai-powered-mini-search-engine-fpshwyktg8erij83yzb78h.streamlit.app/)
 
 ---
 
-*This README documents the current implementation and the reported experimental results. Future enhancements are clearly distinguished from completed functionality.*
+*This README describes the documented implementation and previously reported experimental results. Provider-specific behavior, test results, deployment status, and evaluation progress should be updated whenever the implementation changes.*
