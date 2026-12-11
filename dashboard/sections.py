@@ -12,6 +12,12 @@ from search_engine.preprocessing import preprocess_text
 
 
 CATEGORY_ORDER = ["World", "Sports", "Business", "Sci/Tech"]
+BENCHMARK_ARTIFACT_UNAVAILABLE = (
+    "The expanded human-judged benchmark candidate pool is unavailable in this deployment. "
+    "Its run-specific files are generated locally and excluded from Git. Regenerate a candidate pool in a configured "
+    "environment with `python -m evaluation.build_retrieval_benchmark`; a regenerated pool has blank grades and "
+    "requires human annotation. The legacy soccer evaluation below uses its existing stored results."
+)
 CATEGORY_COLORS = {
     "World": "#3B82F6",
     "Sports": "#10B981",
@@ -167,11 +173,18 @@ def render_retrieval_evaluation(
         "Graded metrics are computed from the 20-query pooled benchmark and the latest saved human annotations. "
         "Incomplete query pools are excluded; blank grades are never treated as irrelevant."
     )
-    try:
-        benchmark = load_benchmark_dashboard_data(candidate_pool_path, annotation_path, query_path)
-    except (OSError, ValueError, KeyError) as error:
-        st.error(f"Could not load the human-judged benchmark: {error}")
+    if not Path(candidate_pool_path).is_file():
+        st.info(BENCHMARK_ARTIFACT_UNAVAILABLE)
         benchmark = None
+    else:
+        try:
+            benchmark = load_benchmark_dashboard_data(candidate_pool_path, annotation_path, query_path)
+        except FileNotFoundError as error:
+            st.info(f"The expanded human-judged benchmark files are unavailable ({error}). {BENCHMARK_ARTIFACT_UNAVAILABLE}")
+            benchmark = None
+        except (OSError, ValueError, KeyError) as error:
+            st.error(f"Could not load the human-judged benchmark: {error}")
+            benchmark = None
 
     if benchmark is not None:
         cards = st.columns(5)

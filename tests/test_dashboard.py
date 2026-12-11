@@ -1,5 +1,6 @@
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
 from evaluation.annotation_workflow import load_annotations
@@ -60,6 +61,25 @@ class DashboardAppTests(unittest.TestCase):
         self.assertEqual(len(result), 1)  # the legacy soccer evaluation remains a separate section
         self.assertTrue(any("Legacy relevance-judgment evaluation (soccer)" in item.value for item in self.app.subheader))
         self.assertEqual(len(self.app.exception), 0)
+
+    def test_missing_generated_candidate_pool_shows_info_and_keeps_legacy_results(self):
+        candidate_path = APP_PATH.parent / "evaluation" / "benchmark" / "run_20261211" / "candidate_pool.csv"
+        path_type = type(candidate_path)
+        original_is_file = path_type.is_file
+
+        def report_candidate_missing(path):
+            if path == candidate_path:
+                return False
+            return original_is_file(path)
+
+        with patch.object(path_type, "is_file", report_candidate_missing):
+            self.app.radio[0].set_value("Retrieval Evaluation").run(timeout=90)
+
+        self.assertEqual(len(self.app.exception), 0)
+        self.assertTrue(any("expanded human-judged benchmark candidate pool is unavailable" in item.value.lower() for item in self.app.info))
+        self.assertTrue(any("Legacy relevance-judgment evaluation (soccer)" in item.value for item in self.app.subheader))
+        legacy_results = next(frame for frame in (element.value for element in self.app.dataframe) if "Semantic F1@5" in frame.columns)
+        self.assertEqual(len(legacy_results), 1)
 
     def test_annotation_page_shows_query_picker_and_progress_without_error(self):
         self.app.radio[0].set_value("Human Relevance Annotation").run(timeout=90)
