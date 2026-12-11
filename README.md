@@ -89,6 +89,18 @@ Stores document embeddings locally and validates the cache using a fingerprint c
 ### 4.8 Interactive Dashboard
 Provides six sections for search, dataset exploration, analytics, evaluation, and agent monitoring.
 
+### 4.9 Human Relevance Annotation
+Provides an interactive interface for manually evaluating retrieved articles.
+
+- Review candidate articles query by query.
+- Assign relevance grades:
+  - 0 – Irrelevant
+  - 1 – Partially relevant
+  - 2 – Highly relevant
+- Add reviewer notes.
+- Save annotations persistently.
+- Track annotation progress across benchmark queries.
+
 ## 5. Technology Stack
 
 | Technology | Purpose |
@@ -451,6 +463,11 @@ Metrics include:
 
 The dashboard distinguishes complete evaluation pools from incomplete relevance judgments.
 
+The retrieval evaluation section also supports human relevance annotation.
+
+Users can review candidate documents, assign relevance grades,
+add notes, and monitor annotation progress across queries.
+
 ### 11.5 Agent Monitoring
 
 Displays:
@@ -484,7 +501,8 @@ Agentic AI-Powered Mini Search Engine/
 │   └── ollama_client.py
 │
 ├── dashboard/
-│   └── sections.py
+│   ├── sections.py
+│   └── annotation.py
 │
 ├── data/
 │   ├── raw/
@@ -495,6 +513,15 @@ Agentic AI-Powered Mini Search Engine/
 │       └── Generated semantic cache files
 │
 ├── evaluation/
+│   ├── benchmark/
+│   │   ├── ANNOTATION_GUIDE.md
+│   │   ├── query_benchmark.csv
+│   │   └── human_relevance_annotations.csv
+│   │
+│   ├── annotation_workflow.py
+│   ├── benchmark_metrics.py
+│   ├── build_retrieval_benchmark.py
+│   ├── evaluate_retrieval_benchmark.py
 │   ├── relevance_judgments.py
 │   ├── relevance_judgments_legacy.py
 │   ├── relevance_judgment_crosswalk.csv
@@ -512,7 +539,10 @@ Agentic AI-Powered Mini Search Engine/
 │   └── LangGraph workflow modules
 │
 ├── tests/
-│   └── Test modules
+│   ├── test_dashboard.py
+│   ├── test_annotation_workflow.py
+│   ├── test_retrieval_evaluation.py
+│   └── Other test modules
 │
 ├── app.py
 ├── download_dataset.py
@@ -520,10 +550,12 @@ Agentic AI-Powered Mini Search Engine/
 ├── .gitignore
 ├── PROJECT_AUDIT.md
 ├── FINAL_TEST_REPORT.md
+├── RETRIEVAL_EVALUATION_REPORT.md
 └── README.md
 ```
 
-Note: The tree above illustrates the main project organization; consult the actual repository for the complete current file list.
+**Note:** This directory structure highlights the main project files and modules. Generated semantic cache files and temporary benchmark run outputs are excluded from version control.
+
 
 ## 13. Installation and Setup
 
@@ -601,7 +633,10 @@ Streamlit will display a local URL in the terminal. Open that URL in your browse
 
 ## 14. Testing and Validation
 
-The project was subjected to automated, application-level, and live workflow testing.
+| Automated tests | 58 passed |
+| Human relevance annotation workflow | Implemented |
+| Retrieval benchmark | 20 queries prepared |
+| Annotation progress | 1 of 20 queries fully judged |
 
 ### Run automated tests
 
@@ -658,9 +693,31 @@ These are results from the reported validation environment, not a guarantee that
 
 ### 15.1 Retrieval Quality Evaluation
 
-The retrieval system was evaluated using content-verified relevance judgments.
+The retrieval system was evaluated using content-verified human relevance judgments.
 
-The only complete evaluation pool currently available is the soccer query, containing two verified relevant documents.
+An expanded benchmark was prepared with 20 queries across four news categories:
+
+- World
+- Sports
+- Business
+- Sci/Tech
+
+The benchmark contains 506 unique query-document candidate records generated using four retrieval methods:
+
+- Keyword retrieval
+- TF-IDF retrieval
+- Semantic retrieval
+- Hybrid retrieval
+
+Human relevance grades are assigned using the following scale:
+
+| Grade | Description |
+|---|---|
+| 0 | Irrelevant |
+| 1 | Partially relevant |
+| 2 | Highly relevant |
+
+Currently, only one query has a complete human-verified relevance-judgment pool. Therefore, the following results represent the earlier complete soccer evaluation pool, not the expanded benchmark as a whole.
 
 | Retrieval method | Precision@5 | Recall@5 | F1@5 | nDCG@5 |
 |---|---:|---:|---:|---:|
@@ -669,7 +726,9 @@ The only complete evaluation pool currently available is the soccer query, conta
 | Semantic-only | 0.0000 | 0.0000 | 0.0000 | 0.0000 |
 | Hybrid | 0.0000 | 0.0000 | 0.0000 | 0.0000 |
 
-**Interpretation:** These results describe only the current soccer evaluation pool. They must not be interpreted as a general comparison of retrieval quality across all possible queries.
+**Interpretation:** These results describe only the complete soccer evaluation pool. They must not be interpreted as a general comparison of retrieval quality across all queries.
+
+The remaining benchmark queries require human relevance judgments before aggregate retrieval metrics can be reported.
 
 ### 15.2 Search Performance
 
@@ -710,6 +769,30 @@ This includes local LLM inference and multi-agent processing.
 | Python process peak working set | 398 MiB |
 
 The peak working set was measured with the relevant structures loaded.
+
+### 15.6 Human Relevance Annotation Progress
+
+The project includes an interactive human relevance annotation interface.
+
+Current benchmark status:
+
+| Measurement | Result |
+|---|---:|
+| Benchmark queries prepared | 20 |
+| Candidate query-document records | 506 |
+| Fully judged queries | 1 |
+| Remaining queries | 19 |
+| Completed relevance judgments | 21 |
+
+The annotation interface supports:
+
+- Reviewing candidate articles query by query.
+- Assigning relevance grades from 0 to 2.
+- Adding reviewer notes.
+- Saving annotations persistently.
+- Tracking annotation progress.
+
+**Evaluation limitation:** The expanded benchmark is prepared, but human annotation is incomplete. Aggregate retrieval performance comparisons should only be reported after the required relevance judgments are completed.
 
 ## 16. Relevance Judgment Validation
 
