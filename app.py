@@ -29,6 +29,8 @@ DATA_PATH = ROOT / "data" / "raw" / "ag_news_10000.csv"
 BENCHMARK_PATH = ROOT / "evaluation" / "search_comparison.csv"
 EVALUATION_PATH = ROOT / "evaluation" / "retrieval_quality.csv"
 ANNOTATION_PATH = ROOT / "evaluation" / "benchmark" / "human_relevance_annotations.csv"
+BENCHMARK_CANDIDATE_PATH = ROOT / "evaluation" / "benchmark" / "run_20261211" / "candidate_pool.csv"
+QUERY_BENCHMARK_PATH = ROOT / "evaluation" / "benchmark" / "query_benchmark.csv"
 PAGES = [
     "AI News Search",
     "Dataset Analysis",
@@ -206,7 +208,13 @@ elif page == "Dataset Analysis":
 elif page == "Search Analytics":
     render_search_analytics(BENCHMARK_PATH, st.session_state.get("search_history", []))
 elif page == "Retrieval Evaluation":
-    render_retrieval_evaluation(EVALUATION_PATH, documents)
+    render_retrieval_evaluation(
+        EVALUATION_PATH,
+        documents,
+        candidate_pool_path=BENCHMARK_CANDIDATE_PATH,
+        annotation_path=ANNOTATION_PATH,
+        query_path=QUERY_BENCHMARK_PATH,
+    )
 elif page == "Agent Monitoring":
     render_agent_monitoring(st.session_state.get("last_search"))
 elif page == "Dataset Explorer":

@@ -42,12 +42,23 @@ class DashboardAppTests(unittest.TestCase):
     def test_evaluation_displays_all_retrievers_and_four_metrics(self):
         self.app.radio[0].set_value("Retrieval Evaluation").run(timeout=90)
         frames = [element.value for element in self.app.dataframe]
+        benchmark = next(frame for frame in frames if "Eligible queries" in frame.columns)
+        self.assertEqual(set(benchmark["Method"]), {"keyword", "tfidf", "semantic", "hybrid"})
+        self.assertEqual(set(benchmark["Eligible queries"]), {1})
+        self.assertTrue({"Precision@5", "Recall@5", "F1@5", "nDCG@5", "MRR", "MAP"}.issubset(benchmark.columns))
+        metrics = {item.label: item.value for item in self.app.metric}
+        self.assertEqual(metrics["Benchmark queries"], "20")
+        self.assertEqual(metrics["Candidate records"], "506")
+        self.assertEqual(metrics["Fully judged queries"], "1")
+        self.assertEqual(metrics["Incomplete queries"], "19")
+        self.assertEqual(metrics["Annotations complete"], "4.2%")
         result = next(frame for frame in frames if "Semantic F1@5" in frame.columns)
         for column in (
             "Keyword Precision@5", "TF-IDF Recall@5", "Semantic F1@5", "Hybrid nDCG@5",
         ):
             self.assertIn(column, result.columns)
-        self.assertEqual(len(result), 1)  # only the complete soccer pool is scored
+        self.assertEqual(len(result), 1)  # the legacy soccer evaluation remains a separate section
+        self.assertTrue(any("Legacy relevance-judgment evaluation (soccer)" in item.value for item in self.app.subheader))
         self.assertEqual(len(self.app.exception), 0)
 
     def test_annotation_page_shows_query_picker_and_progress_without_error(self):

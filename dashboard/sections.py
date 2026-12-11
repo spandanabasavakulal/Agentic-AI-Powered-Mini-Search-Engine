@@ -6,6 +6,7 @@ import plotly.express as px
 import streamlit as st
 
 from evaluation.judgment_validation import invalid_relevance_judgments
+from evaluation.benchmark_dashboard import load_benchmark_dashboard_data
 from evaluation.relevance_judgments import RELEVANCE_JUDGMENTS, COMPLETE_JUDGMENT_QUERIES
 from search_engine.preprocessing import preprocess_text
 
@@ -149,8 +150,82 @@ def render_search_analytics(benchmark_path, search_history):
         st.caption("No searches have been run in this app session yet.")
 
 
-def render_retrieval_evaluation(evaluation_path, documents=None):
-    _section_header("Retrieval Evaluation", "Binary retrieval metrics computed only for complete, content-verified judgment pools.")
+def render_retrieval_evaluation(
+    evaluation_path, documents=None, *, candidate_pool_path=None, annotation_path=None, query_path=None,
+):
+    _section_header(
+        "Retrieval Evaluation",
+        "The human-judged 20-query benchmark and legacy soccer evaluation are displayed independently.",
+    )
+    project_root = Path(__file__).resolve().parents[1]
+    candidate_pool_path = candidate_pool_path or project_root / "evaluation" / "benchmark" / "run_20261211" / "candidate_pool.csv"
+    annotation_path = annotation_path or project_root / "evaluation" / "benchmark" / "human_relevance_annotations.csv"
+    query_path = query_path or project_root / "evaluation" / "benchmark" / "query_benchmark.csv"
+
+    st.subheader("Human-judged retrieval benchmark")
+    st.caption(
+        "Graded metrics are computed from the 20-query pooled benchmark and the latest saved human annotations. "
+        "Incomplete query pools are excluded; blank grades are never treated as irrelevant."
+    )
+    try:
+        benchmark = load_benchmark_dashboard_data(candidate_pool_path, annotation_path, query_path)
+    except (OSError, ValueError, KeyError) as error:
+        st.error(f"Could not load the human-judged benchmark: {error}")
+        benchmark = None
+
+    if benchmark is not None:
+        cards = st.columns(5)
+        cards[0].metric("Benchmark queries", benchmark["query_count"])
+        cards[1].metric("Candidate records", benchmark["candidate_count"])
+        cards[2].metric("Fully judged queries", benchmark["fully_judged_count"])
+        cards[3].metric("Incomplete queries", benchmark["incomplete_count"])
+        cards[4].metric("Annotations complete", f"{benchmark['annotation_percentage']:.1f}%")
+        st.caption(
+            f"{benchmark['graded_count']}/{benchmark['candidate_count']} candidate records graded. "
+            f"Eligible for metrics: {benchmark['eligible_query_count']} fully judged queries with at least one relevant article."
+        )
+
+        st.markdown("**Macro averages across eligible complete query pools**")
+        summary = benchmark["method_summary"].rename(columns={"method": "Method", "query_count": "Eligible queries"})
+        st.dataframe(summary, width="stretch", hide_index=True)
+        if benchmark["eligible_query_count"]:
+            st.caption(
+                "Only one query pool is currently eligible. These results describe that query and do not establish "
+                "general retrieval superiority."
+                if benchmark["eligible_query_count"] == 1
+                else f"Averages include {benchmark['eligible_query_count']} eligible query pools."
+            )
+            scored = benchmark["method_summary"].query("query_count > 0")
+            chart_columns = st.columns(2)
+            for column, metric, key in zip(chart_columns, ("Precision@5", "nDCG@5"), ("benchmark_p5", "benchmark_ndcg5")):
+                with column:
+                    chart = px.bar(
+                        scored, x="method", y=metric, color="method", text_auto=".3f",
+                        category_orders={"method": ["keyword", "tfidf", "semantic", "hybrid"]},
+                        title=f"{metric} by retrieval method",
+                    )
+                    chart.update_layout(showlegend=False, yaxis_range=[0, 1])
+                    _plotly(chart, key)
+        else:
+            st.info("No query pool is eligible for metrics yet. Fully judge every candidate in a query, including assigning 0 where appropriate.")
+
+        with st.expander("Benchmark query judgment status"):
+            st.dataframe(benchmark["query_status"], width="stretch", hide_index=True)
+        with st.expander("Category-wise benchmark metrics"):
+            st.dataframe(benchmark["category_summary"], width="stretch", hide_index=True)
+        with st.expander("Query-wise benchmark metrics"):
+            st.dataframe(benchmark["query_metrics"], width="stretch", hide_index=True)
+
+    st.divider()
+    st.subheader("Legacy relevance-judgment evaluation (soccer)")
+    st.caption(
+        "This section uses the pre-existing legacy soccer judgments and stored metrics only. "
+        "It is separate from the 20-query human-annotated benchmark above."
+    )
+    _render_legacy_retrieval_evaluation(evaluation_path, documents)
+
+
+def _render_legacy_retrieval_evaluation(evaluation_path, documents=None):
     if documents is not None:
         invalid = invalid_relevance_judgments(RELEVANCE_JUDGMENTS, documents["document_id"])
         if invalid:
@@ -177,7 +252,7 @@ def render_retrieval_evaluation(evaluation_path, documents=None):
     if results.empty:
         st.info("No saved metrics exist for the currently complete, content-verified judgments. Run `python -m evaluation.retrieval_metrics` after the semantic index is ready.")
         return
-    st.caption(f"Showing {len(COMPLETE_JUDGMENT_QUERIES)} complete content-verified query judgment(s); other legacy mappings remain unresolved.")
+    st.caption(f"Showing {len(COMPLETE_JUDGMENT_QUERIES)} complete content-verified legacy query judgment(s); other legacy mappings remain unresolved.")
 
     metric_names = ["Precision@5", "Recall@5", "F1@5", "nDCG@5"]
     methods = ["Keyword", "TF-IDF", "Semantic", "Hybrid"]

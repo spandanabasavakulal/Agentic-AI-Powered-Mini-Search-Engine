@@ -10,6 +10,7 @@ from evaluation.benchmark_metrics import (
     calculate_query_metrics,
     evaluate_candidate_pool,
 )
+from evaluation.benchmark_dashboard import load_benchmark_dashboard_data
 from evaluation.build_retrieval_benchmark import build_candidate_pool
 from evaluation.evaluate_retrieval_benchmark import evaluate_files
 
@@ -25,6 +26,59 @@ class FixedSemanticSearch:
 
 
 class RetrievalEvaluationTests(unittest.TestCase):
+    def test_dashboard_uses_current_benchmark_and_excludes_incomplete_pools(self):
+        root = Path(__file__).resolve().parents[1]
+        data = load_benchmark_dashboard_data(
+            root / "evaluation" / "benchmark" / "run_20261211" / "candidate_pool.csv",
+            root / "evaluation" / "benchmark" / "human_relevance_annotations.csv",
+            root / "evaluation" / "benchmark" / "query_benchmark.csv",
+        )
+        self.assertEqual(data["query_count"], 20)
+        self.assertEqual(data["candidate_count"], 506)
+        self.assertEqual(data["graded_count"], 21)
+        self.assertEqual(data["fully_judged_count"], 1)
+        self.assertEqual(data["eligible_query_count"], 1)
+        self.assertEqual(data["incomplete_count"], 19)
+        self.assertAlmostEqual(data["annotation_percentage"], 21 / 506 * 100)
+        self.assertEqual(set(data["method_summary"]["query_count"]), {1})
+        self.assertEqual(data["query_status"]["status"].value_counts().to_dict(), {
+            "incomplete_judgments": 19,
+            "complete": 1,
+        })
+
+    def test_dashboard_reads_new_annotations_without_stale_metric_files(self):
+        root = Path(__file__).resolve().parents[1]
+        run_dir = root / "evaluation" / "benchmark" / "run_20261211"
+        query_path = root / "evaluation" / "benchmark" / "query_benchmark.csv"
+        with tempfile.TemporaryDirectory() as directory:
+            temp = Path(directory)
+            candidate_path = temp / "candidate_pool.csv"
+            annotation_path = temp / "human_relevance_annotations.csv"
+            pd.read_csv(run_dir / "candidate_pool.csv").to_csv(candidate_path, index=False)
+            annotations = pd.read_csv(
+                root / "evaluation" / "benchmark" / "human_relevance_annotations.csv",
+                keep_default_na=False,
+            )
+            initial_grade_count = int(annotations["relevance_grade"].isin(["0", "1", "2"]).sum())
+            annotations.to_csv(annotation_path, index=False)
+            before = load_benchmark_dashboard_data(candidate_path, annotation_path, query_path)
+            self.assertEqual(before["graded_count"], initial_grade_count)
+            self.assertEqual(before["eligible_query_count"], 1)
+
+            # Synthetic grades are confined to a temporary test CSV; the repository's
+            # human judgments remain read-only. Exercise the dashboard's fresh-file path.
+            annotations.loc[annotations["query_id"] == "W02", "relevance_grade"] = "0"
+            w02_rows = annotations.index[annotations["query_id"] == "W02"]
+            annotations.loc[w02_rows[0], "relevance_grade"] = "1"
+            annotations.to_csv(annotation_path, index=False)
+
+            updated = load_benchmark_dashboard_data(candidate_path, annotation_path, query_path)
+            self.assertEqual(updated["fully_judged_count"], 2)
+            self.assertEqual(updated["eligible_query_count"], 2)
+            self.assertEqual(updated["incomplete_count"], 18)
+            self.assertEqual(updated["graded_count"], initial_grade_count + len(w02_rows))
+            self.assertGreater(updated["graded_count"], before["graded_count"])
+
     def test_metric_calculations_use_graded_gain_and_unique_rank_order(self):
         result = calculate_query_metrics(
             ["D2", "D2", "D1", "D3"],
